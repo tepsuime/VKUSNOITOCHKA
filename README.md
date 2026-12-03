@@ -2,482 +2,557 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Тренажер сборки позиций меню</title>
+    <title>Вкусно — и точка | Кухня TMA</title>
+    <!-- Подключаем Telegram WebApp SDK для корректной работы в Telegram Mini Apps -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
+        :root {
+            --tg-bg: #F7F4F0;
+            --tg-card: #FFFFFF;
+            --tg-brand-green: #1C4D2B;
+            --tg-brand-green-dark: #153c21;
+            --tg-brand-orange: #E84E0F;
+        }
+
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overscroll-behavior: none;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-bottom: env(safe-area-inset-bottom);
         }
-        /* Оптимизация высоты и отступов под вертикальный экран телефона 9:16 */
-        @media (max-width: 640px) {
-            .mobile-compact-card {
-                padding: 0.875rem !important;
-                border-radius: 1.25rem !important;
-            }
-            .mobile-stack-scroll {
-                max-height: 23vh;
-                overflow-y: auto;
-            }
+
+        /* Контейнер строго под мобильный портрет 9:16 в Telegram Mini Apps */
+        .tma-shell {
+            width: 100%;
+            max-width: 430px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
         }
+
         @keyframes popIn {
-            0% { transform: scale(0.9); opacity: 0; }
+            0% { transform: scale(0.95); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
+
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
         }
+
         .animate-pop {
-            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
+
         .animate-shake {
-            animation: shake 0.4s ease-in-out;
+            animation: shake 0.35s ease-in-out;
         }
-        /* Кастомный скроллбар для мобильных и десктопов */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+
+        /* Аккуратный скролл внутри скролл-зон */
+        .tma-scroll {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+
+        .tma-scroll::-webkit-scrollbar {
+            width: 4px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
+
+        .tma-scroll::-webkit-scrollbar-thumb {
+            background: rgba(120, 113, 108, 0.35);
+            border-radius: 9999px;
         }
-        /* Переопределение цветов для темной темы */
+
+        /* Темная тема */
         body.dark-theme {
-            background-color: #121714;
+            background-color: #0f1411;
             color: #f3f4f6;
         }
-        body.dark-theme .bg-white {
-            background-color: #1c2420 !important;
-            border-color: #2d3832 !important;
+
+        body.dark-theme .tma-bg {
+            background-color: #121815 !important;
         }
+
+        body.dark-theme .bg-white {
+            background-color: #1b231f !important;
+            border-color: #2c3832 !important;
+        }
+
         body.dark-theme .bg-\[\#F7F4F0\] {
             background-color: #151c18 !important;
-            border-color: #2d3832 !important;
+            border-color: #2a3630 !important;
         }
+
         body.dark-theme .bg-stone-100 {
-            background-color: #26302b !important;
-            border-color: #37453e !important;
+            background-color: #25302a !important;
+            border-color: #36453d !important;
         }
+
         body.dark-theme .text-stone-900,
         body.dark-theme .text-stone-800 {
             color: #f3f4f6 !important;
         }
+
         body.dark-theme .text-stone-700,
         body.dark-theme .text-stone-600 {
             color: #cbd5e1 !important;
         }
+
         body.dark-theme .text-stone-500,
         body.dark-theme .text-stone-400 {
             color: #94a3b8 !important;
         }
+
         body.dark-theme .border-stone-200,
         body.dark-theme .border-stone-200\/80,
         body.dark-theme .border-stone-300 {
-            border-color: #2d3832 !important;
+            border-color: #2c3832 !important;
         }
+
         body.dark-theme .hover\:bg-stone-50:hover {
-            background-color: #242e29 !important;
+            background-color: #222c27 !important;
         }
+
         body.dark-theme .bg-white\/95 {
-            background-color: rgba(28, 36, 32, 0.95) !important;
+            background-color: rgba(27, 35, 31, 0.95) !important;
             color: #f3f4f6 !important;
         }
     </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col text-stone-900 bg-[#F7F4F0] transition-colors duration-200 overflow-x-hidden">
+<body class="bg-[#eae5df] text-stone-900 transition-colors duration-200">
 
-    <!-- Верхняя панель навигации и статистики -->
-    <header class="bg-[#1C4D2B] text-white shadow-md sticky top-0 z-20 border-b-4 border-[#E84E0F]" style="padding-top: env(safe-area-inset-top);">
-        <div class="max-w-md mx-auto px-3 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-[#E84E0F] flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
-                    🍔
-                </div>
-                <div class="truncate">
-                    <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight text-white truncate">Вкусно — и точка</h1>
-                    <p class="text-[11px] text-emerald-200 font-medium truncate">Тренажер кухни</p>
-                </div>
-            </div>
+    <!-- Основной 9:16 фрейм приложения -->
+    <div class="tma-shell tma-bg bg-[#F7F4F0] shadow-2xl">
 
-            <!-- Правая панель: счетчик очков и переключатель темы -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Счетчик очков -->
-                <div id="stats-bar" class="hidden flex items-center gap-1 text-xs sm:text-sm font-bold">
-                    <div class="flex items-center gap-1 text-emerald-950 bg-emerald-100 px-2 py-1 rounded-lg shadow-2xs">
-                        <span>✓</span>
-                        <span id="score-correct">0</span>
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="bg-[#1C4D2B] text-white shrink-0 z-20 border-b-[3px] border-[#E84E0F]" style="padding-top: env(safe-area-inset-top);">
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-[#E84E0F] flex items-center justify-center text-white font-extrabold text-base shadow-sm shrink-0">
+                        🍔
                     </div>
-                    <div class="flex items-center gap-1 text-rose-950 bg-rose-100 px-2 py-1 rounded-lg shadow-2xs">
-                        <span>✕</span>
-                        <span id="score-wrong">0</span>
-                    </div>
-                    <button onclick="showMenu()" class="text-white/90 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition" title="В меню">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    </button>
-                </div>
-
-                <!-- Кнопка переключения светлой / темной темы -->
-                <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition flex items-center justify-center text-base" title="Переключить тему">
-                    🌙
-                </button>
-            </div>
-        </div>
-
-        <!-- Вкладки навигации между тренажерами -->
-        <div class="bg-[#153c21] px-3 py-1.5 border-t border-white/10">
-            <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5">
-                <button id="tab-assembly" onclick="switchMode('assembly')" class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 bg-[#E84E0F] text-white shadow-sm">
-                    <span>🍔</span>
-                    <span>Сборка</span>
-                </button>
-                <button id="tab-uhc" onclick="switchMode('uhc')" class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 text-emerald-100 hover:bg-white/10">
-                    <span>📥</span>
-                    <span>Лотки UHC</span>
-                </button>
-                <button id="tab-timers" onclick="switchMode('timers')" class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 text-emerald-100 hover:bg-white/10">
-                    <span>⏱️</span>
-                    <span>Таймеры</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Основной контейнер (адаптирован под 9:16 мобильный портрет) -->
-    <main class="flex-1 max-w-md w-full mx-auto px-3 py-3 flex flex-col justify-between">
-
-        <!-- ========================================================= -->
-        <!-- РЕЖИМ 1: СБОРКА ПО СЛОЯМ -->
-        <!-- ========================================================= -->
-        <div id="mode-assembly-wrapper" class="flex-1 flex flex-col">
-            <!-- ЭКРАН 1: Стартовое меню и выбор уровней -->
-            <div id="start-screen" class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 sm:p-6 animate-pop my-auto">
-                <div class="text-center mb-4">
-                    <span class="inline-block px-3 py-0.5 bg-[#1C4D2B]/10 text-[#1C4D2B] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1.5">Стандарты кухни</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-1">Тренировка сборки по слоям</h2>
-                    <p class="text-stone-600 text-xs sm:text-sm leading-snug">
-                        Выбирайте ингредиенты строго по порядку сборки. Роллы всегда собираются снизу вверх!
-                    </p>
-                </div>
-
-                <!-- Выбор уровней сложности -->
-                <div class="mb-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-xs font-extrabold text-stone-800 uppercase tracking-wide">Уровни сложности:</label>
-                        <button onclick="toggleAllLevels()" class="text-xs font-bold text-[#E84E0F] hover:underline">Все / Сброс</button>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2" id="levels-container">
-                        <!-- Чекбоксы уровней генерируются через JS -->
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-sm leading-tight tracking-tight text-white truncate">Вкусно — и точка</h1>
+                        <p id="header-subtitle" class="text-[10px] text-emerald-200 font-semibold truncate">Тренажёр кухни • TMA</p>
                     </div>
                 </div>
 
-                <!-- Направление сборки -->
-                <div class="mb-5 bg-[#F7F4F0] p-3 rounded-2xl border border-stone-200">
-                    <div class="text-xs font-extrabold text-stone-800 mb-2 uppercase tracking-wide">Направление сборки (бургеры):</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="dir-top-btn" onclick="setBuildDirection('top')" class="p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#1C4D2B] border-[#1C4D2B] text-white shadow-sm">
-                            <div>
-                                <div class="text-xs font-extrabold leading-tight">С верхушки</div>
-                                <div class="text-[10px] opacity-85 mt-0.5">Сверху вниз ⬇️</div>
-                            </div>
-                        </button>
-                        <button id="dir-bottom-btn" onclick="setBuildDirection('bottom')" class="p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-stone-200 text-stone-700 hover:bg-stone-50">
-                            <div>
-                                <div class="text-xs font-extrabold leading-tight">С пенька</div>
-                                <div class="text-[10px] opacity-75 mt-0.5">Снизу вверх ⬆️</div>
-                            </div>
+                <!-- Счетчик во время игры + Таймер прохождения + Кнопка смены темы -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div id="stats-bar" class="hidden items-center gap-1 text-xs font-extrabold">
+                        <div id="session-stopwatch" class="flex items-center gap-0.5 text-amber-100 bg-white/15 px-1.5 py-0.5 rounded-lg tabular-nums" title="Время прохождения">
+                            <span>⏱</span>
+                            <span id="stopwatch-value">00:00</span>
+                        </div>
+                        <div class="flex items-center gap-0.5 text-emerald-950 bg-emerald-100 px-1.5 py-0.5 rounded-lg">
+                            <span>✓</span>
+                            <span id="score-correct">0</span>
+                        </div>
+                        <div class="flex items-center gap-0.5 text-rose-950 bg-rose-100 px-1.5 py-0.5 rounded-lg">
+                            <span>✕</span>
+                            <span id="score-wrong">0</span>
+                        </div>
+                        <button onclick="exitToTrainerSetup()" class="text-white/90 hover:text-white p-1 rounded-lg hover:bg-white/10 transition" title="К настройкам">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
                     </div>
+
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white transition flex items-center justify-center text-sm" title="Светлая / Темная тема">
+                        🌙
+                    </button>
                 </div>
-
-                <!-- Кнопка Играть -->
-                <button onclick="startGame()" class="w-full py-3.5 px-6 bg-[#E84E0F] hover:bg-[#d1430a] active:bg-[#b83907] text-white font-extrabold text-base rounded-2xl shadow-md transition transform active:scale-[0.98] flex items-center justify-center gap-2">
-                    <span>▶</span>
-                    <span>ИГРАТЬ</span>
-                </button>
             </div>
+        </header>
 
-            <!-- ЭКРАН 2: Игровой процесс (компактный стек под 9:16) -->
-            <div id="game-screen" class="hidden flex-1 flex-col justify-between gap-2.5">
-                
-                <!-- Верхний блок: Карточка позиции + Собранные слои -->
-                <div class="flex flex-col gap-2.5">
-                    <!-- Карточка текущей позиции -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5 relative overflow-hidden">
-                        <div class="flex items-center justify-between gap-1.5 mb-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span id="item-level-badge" class="px-2 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[11px] font-bold">Уровень 2</span>
-                                <span id="roll-force-badge" class="hidden px-2 py-0.5 bg-amber-100 text-amber-900 rounded-md text-[11px] font-bold">🌯 Снизу вверх</span>
+        <!-- РАБОЧАЯ ОБЛАСТЬ (скроллится только внутри при необходимости) -->
+        <main id="main-scroll-area" class="flex-1 tma-scroll px-3 py-2.5 flex flex-col">
+
+            <!-- ========================================================= -->
+            <!-- ВКЛАДКА 1: ТРЕНАЖЁР (Единая настройка и запуск всех режимов) -->
+            <!-- ========================================================= -->
+            <section id="tab-content-trainer" class="flex-1 flex flex-col">
+
+                <!-- ЭКРАН НАСТРОЙКИ ТРЕНАЖЁРА -->
+                <div id="trainer-setup-screen" class="flex-1 flex flex-col justify-between gap-2.5 animate-pop">
+
+                    <div class="flex flex-col gap-2.5">
+                        <!-- Выбор типа тренажёра -->
+                        <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-2xs">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">
+                                1. Выберите тренажёр:
                             </div>
-                            <span id="item-progress-text" class="text-[11px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2.5 py-0.5 rounded-md shrink-0">Слой 0 из 5</span>
-                        </div>
-                        
-                        <h2 id="item-title" class="text-xl font-extrabold text-stone-900 leading-tight">Чизбургер</h2>
-                        <p id="item-hint" class="text-xs text-stone-500 mt-0.5 font-medium leading-snug">Собирайте по порядку</p>
-
-                        <!-- Прогресс-бар сборки -->
-                        <div class="w-full bg-stone-100 h-2 rounded-full mt-2.5 overflow-hidden">
-                            <div id="progress-bar" class="bg-[#1C4D2B] h-full transition-all duration-300 w-0"></div>
-                        </div>
-                    </div>
-
-                    <!-- Область собранных слоев (визуальный стек со скроллом на высоких бургерах) -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2 flex justify-between items-center">
-                            <span id="stack-direction-label" class="truncate">Собранные слои:</span>
-                            <span id="step-indicator" class="text-[#1C4D2B] shrink-0 ml-1">1-й слой</span>
-                        </div>
-                        
-                        <div id="assembled-stack" class="min-h-[54px] mobile-stack-scroll flex flex-col gap-1.5 p-2 bg-[#F7F4F0] rounded-xl border border-dashed border-stone-300 justify-center">
-                            <div id="empty-stack-placeholder" class="text-center text-xs text-stone-400 py-1.5 font-medium">
-                                Нажимайте на ингредиенты снизу по очереди
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button id="setup-mode-assembly" onclick="selectSetupMode('assembly')" class="py-2 px-1.5 rounded-xl border-2 text-center transition flex flex-col items-center gap-0.5 bg-[#1C4D2B] border-[#1C4D2B] text-white shadow-2xs">
+                                    <span class="text-base leading-none">🍔</span>
+                                    <span class="text-[11px] font-extrabold leading-tight">Сборка</span>
+                                </button>
+                                <button id="setup-mode-uhc" onclick="selectSetupMode('uhc')" class="py-2 px-1.5 rounded-xl border-2 text-center transition flex flex-col items-center gap-0.5 bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50">
+                                    <span class="text-base leading-none">📥</span>
+                                    <span class="text-[11px] font-extrabold leading-tight">Лотки UHC</span>
+                                </button>
+                                <button id="setup-mode-timers" onclick="selectSetupMode('timers')" class="py-2 px-1.5 rounded-xl border-2 text-center transition flex flex-col items-center gap-0.5 bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50">
+                                    <span class="text-base leading-none">⏱️</span>
+                                    <span class="text-[11px] font-extrabold leading-tight">Таймеры</span>
+                                </button>
                             </div>
                         </div>
+
+                        <!-- Параметры для режима СБОРКА -->
+                        <div id="setup-panel-assembly" class="flex flex-col gap-2.5">
+                            <!-- Направление сборки бургеров -->
+                            <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-2xs">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">2. Направление бургеров:</span>
+                                    <span class="text-[10px] font-bold text-[#E84E0F]">Роллы: снизу вверх</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="dir-top-btn" onclick="setBuildDirection('top')" class="py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#1C4D2B] border-[#1C4D2B] text-white">
+                                        <div class="text-xs font-extrabold leading-tight">С верхушки ⬇️</div>
+                                        <div class="text-[10px] opacity-85">Крышка → пенек</div>
+                                    </button>
+                                    <button id="dir-bottom-btn" onclick="setBuildDirection('bottom')" class="py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50">
+                                        <div class="text-xs font-extrabold leading-tight">С пенька ⬆️</div>
+                                        <div class="text-[10px] opacity-75">Пенек → крышка</div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Уровни сложности -->
+                            <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-2xs">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">3. Уровни сложности:</span>
+                                    <button onclick="toggleAllLevels()" class="text-[11px] font-extrabold text-[#E84E0F] hover:underline">Все / Сброс</button>
+                                </div>
+                                <div id="levels-container" class="grid grid-cols-1 gap-1.5">
+                                    <!-- Генерируется JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Параметры для режима ЛОТКИ UHC -->
+                        <div id="setup-panel-uhc" class="hidden bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-2xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">📥</span>
+                                <div>
+                                    <div class="text-sm font-extrabold text-stone-900">Лотки UHC и количество</div>
+                                    <div class="text-[11px] text-stone-500 font-medium">39 вопросов без повторений • 13 позиций</div>
+                                </div>
+                            </div>
+                            <div class="bg-[#F7F4F0] rounded-xl p-2.5 text-xs text-stone-700 space-y-1 border border-stone-200">
+                                <div>🟧⬜🩶⬛🟨🟦🟩🟫 — цвет и тип лотков/вставок</div>
+                                <div>📦 Максимум штук в лотке и стопке</div>
+                                <div>⏱️ Время в UHC (10, 15, 20 мин) и пирожки (90 мин)</div>
+                            </div>
+                        </div>
+
+                        <!-- Параметры для режима ТАЙМЕРЫ -->
+                        <div id="setup-panel-timers" class="hidden bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-2xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">⏱️</span>
+                                <div>
+                                    <div class="text-sm font-extrabold text-stone-900">Таймеры и хранение</div>
+                                    <div class="text-[11px] text-stone-500 font-medium">25 карточек без повторений</div>
+                                </div>
+                            </div>
+                            <div class="bg-[#F7F4F0] rounded-xl p-2.5 text-xs text-stone-700 space-y-1 border border-stone-200">
+                                <div>🥬🧅🍅 На столе (1 ч) и под столом в холодильнике (6 ч)</div>
+                                <div>🧀 Сыры (на столе, под столом, в бадейке), бекон, ростбиф</div>
+                                <div>🍅🟡🥣🧴 Дозаторы, пакеты, бутылки, маслины и Черри</div>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Плашка уведомления (Верно / Не верно) -->
-                <div id="feedback-banner" class="hidden rounded-2xl p-4 text-center shadow-md animate-pop border-2 my-auto">
-                    <div id="feedback-icon" class="text-3xl mb-1">✅</div>
-                    <h3 id="feedback-title" class="text-xl font-extrabold mb-1">ВЕРНО!</h3>
-                    <p id="feedback-desc" class="text-xs sm:text-sm font-medium opacity-90 mb-2.5">Позиция собрана идеально.</p>
-                    
-                    <!-- Показ правильного порядка при ошибке -->
-                    <div id="correct-recipe-box" class="hidden text-left bg-white/95 text-stone-800 p-3 rounded-xl text-xs mb-2.5 border border-rose-200 shadow-2xs max-h-[34vh] overflow-y-auto">
-                        <div id="correct-recipe-header" class="font-extrabold text-rose-700 mb-1.5">Правильный порядок сборки:</div>
-                        <ol id="correct-recipe-list" class="list-decimal list-inside space-y-1 font-semibold"></ol>
-                    </div>
-
-                    <div class="text-xs font-bold opacity-75">Следующая позиция через <span id="next-timer">2</span> сек...</div>
-                </div>
-
-                <!-- Кнопки выбора ингредиентов (в нижней зоне под большой палец) -->
-                <div id="options-container" class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">
-                        Выберите следующий слой:
-                    </div>
-                    <div id="ingredients-grid" class="grid grid-cols-1 gap-1.5">
-                        <!-- Кнопки ингредиентов генерируются через JS -->
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- РЕЖИМ 2: ТРЕНАЖЕР ПО ЛОТКАМ UHC И ФРИТЮРУ -->
-        <!-- ========================================================= -->
-        <div id="mode-uhc-wrapper" class="hidden flex-1 flex-col">
-            <!-- Стартовый экран Лотков UHC -->
-            <div id="uhc-start-screen" class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 sm:p-6 animate-pop my-auto">
-                <div class="text-center mb-4">
-                    <span class="inline-block px-3 py-0.5 bg-[#1C4D2B]/10 text-[#1C4D2B] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1.5">Тепловое хранение</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-1">Лотки UHC и количество</h2>
-                    <p class="text-stone-600 text-xs sm:text-sm leading-snug">
-                        Проверка цвета лотков, максимального количества штук и таймеров хранения в шкафу UHC.
-                    </p>
-                </div>
-
-                <div class="bg-[#F7F4F0] p-3.5 rounded-2xl border border-stone-200 mb-4 text-xs text-stone-700 space-y-1.5">
-                    <div class="font-extrabold text-stone-900">В вопросах без повторений:</div>
-                    <div>• Цвет и тип лотка (вставка, клипса)</div>
-                    <div>• Максимум штук в лотке и стопке</div>
-                    <div>• Срок хранения в UHC (10, 15, 20 мин) и пирожки (90 мин)</div>
-                </div>
-
-                <div class="flex flex-col gap-2.5">
-                    <button onclick="startUhcGame()" class="w-full py-3.5 px-6 bg-[#E84E0F] hover:bg-[#d1430a] text-white font-extrabold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <!-- Кнопка запуска выбранного тренажёра -->
+                    <button id="start-selected-trainer-btn" onclick="launchSelectedTrainer()" class="w-full py-3.5 px-5 bg-[#E84E0F] hover:bg-[#d1430a] active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl shadow-md transition flex items-center justify-center gap-2 mt-2 shrink-0">
                         <span>▶</span>
-                        <span>ИГРАТЬ (ЛОТКИ UHC)</span>
-                    </button>
-                    <button onclick="toggleUhcCheatSheet()" class="w-full py-3 px-4 bg-[#1C4D2B]/10 hover:bg-[#1C4D2B]/20 text-[#1C4D2B] font-extrabold text-xs rounded-2xl transition flex items-center justify-center gap-1.5">
-                        <span>📋</span>
-                        <span>Открыть шпаргалку</span>
+                        <span id="start-btn-label">ЗАПУСТИТЬ СБОРКУ</span>
                     </button>
                 </div>
 
-                <!-- Шпаргалка по лоткам -->
-                <div id="uhc-cheatsheet" class="hidden mt-4 pt-4 border-t border-stone-200">
-                    <h3 class="font-extrabold text-stone-900 mb-2 text-sm">Таблица стандартов UHC:</h3>
-                    <div id="uhc-cheatsheet-list" class="grid grid-cols-1 gap-2 text-xs max-h-[45vh] overflow-y-auto pr-1"></div>
-                </div>
-            </div>
+                <!-- ИГРОВОЙ ЭКРАН: СБОРКА ПО СЛОЯМ -->
+                <div id="game-screen" class="hidden flex-1 flex-col justify-between gap-2">
+                    <div class="flex flex-col gap-2">
+                        <div class="bg-white rounded-2xl border border-stone-200/80 p-3 shadow-2xs">
+                            <div class="flex items-center justify-between gap-1.5 mb-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span id="item-level-badge" class="px-2 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[10px] font-bold">Уровень 2</span>
+                                    <span id="roll-force-badge" class="hidden px-2 py-0.5 bg-amber-100 text-amber-900 rounded-md text-[10px] font-bold">🌯 Снизу вверх</span>
+                                </div>
+                                <span id="item-progress-text" class="text-[10px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2 py-0.5 rounded-md shrink-0">Слой 0 из 5</span>
+                            </div>
 
-            <!-- Игровой экран Лотков UHC -->
-            <div id="uhc-game-screen" class="hidden flex-1 flex-col justify-between gap-3">
-                <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4">
-                    <div class="flex items-center justify-between gap-1.5 mb-2">
-                        <span id="uhc-q-type" class="px-2.5 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[11px] font-bold">Какой лоток?</span>
-                        <span class="text-[11px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2.5 py-0.5 rounded-md">UHC</span>
-                    </div>
+                            <h2 id="item-title" class="text-lg font-extrabold text-stone-900 leading-tight">Чизбургер</h2>
+                            <p id="item-hint" class="text-[11px] text-stone-500 mt-0.5 font-medium leading-snug">Собирайте по порядку</p>
 
-                    <div class="flex items-center gap-3 mt-2">
-                        <div id="uhc-product-emoji" class="w-12 h-12 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-center text-2xl shrink-0">
-                            🥩
+                            <div class="w-full bg-stone-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                                <div id="progress-bar" class="bg-[#1C4D2B] h-full transition-all duration-300 w-0"></div>
+                            </div>
                         </div>
-                        <div>
-                            <h2 id="uhc-product-name" class="text-xl font-extrabold text-stone-900 leading-tight">Котлета 10:1</h2>
-                            <p id="uhc-question-text" class="text-xs font-bold text-stone-600 mt-0.5">Выберите подходящий лоток в UHC:</p>
+
+                        <div class="bg-white rounded-2xl border border-stone-200/80 p-2.5 shadow-2xs">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 mb-1.5 flex justify-between items-center">
+                                <span id="stack-direction-label" class="truncate">Собранные слои:</span>
+                                <span id="step-indicator" class="text-[#1C4D2B] shrink-0 ml-1">1-й слой</span>
+                            </div>
+
+                            <div id="assembled-stack" class="min-h-[46px] max-h-[19vh] tma-scroll flex flex-col gap-1 p-2 bg-[#F7F4F0] rounded-xl border border-dashed border-stone-300 justify-center">
+                                <div id="empty-stack-placeholder" class="text-center text-xs text-stone-400 py-1 font-medium">
+                                    Нажимайте на ингредиенты снизу по очереди
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Баннер результата Сборки -->
+                    <div id="feedback-banner" class="hidden rounded-2xl p-3.5 text-center shadow-md animate-pop border-2 my-auto">
+                        <div id="feedback-icon" class="text-2xl mb-1">✅</div>
+                        <h3 id="feedback-title" class="text-lg font-extrabold mb-0.5">ВЕРНО!</h3>
+                        <p id="feedback-desc" class="text-xs font-medium opacity-90 mb-2"></p>
+
+                        <div id="correct-recipe-box" class="hidden text-left bg-white/95 text-stone-800 p-2.5 rounded-xl text-[11px] mb-2 border border-rose-200 max-h-[30vh] tma-scroll">
+                            <div id="correct-recipe-header" class="font-extrabold text-rose-700 mb-1">Правильный порядок сборки:</div>
+                            <ol id="correct-recipe-list" class="list-decimal list-inside space-y-0.5 font-semibold"></ol>
+                        </div>
+
+                        <div class="text-[11px] font-bold opacity-75">Следующая позиция через <span id="next-timer">2</span> сек...</div>
+                    </div>
+
+                    <!-- Кнопки выбора ингредиентов -->
+                    <div id="options-container" class="bg-white rounded-2xl border border-stone-200/80 p-2.5 shadow-2xs">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 mb-1.5">
+                            Выберите следующий слой:
+                        </div>
+                        <div id="ingredients-grid" class="grid grid-cols-1 gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- ИГРОВОЙ ЭКРАН: ЛОТКИ UHC -->
+                <div id="uhc-game-screen" class="hidden flex-1 flex-col justify-between gap-2.5">
+                    <div class="bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-2xs">
+                        <div class="flex items-center justify-between gap-1.5 mb-2">
+                            <span id="uhc-q-type" class="px-2 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[10px] font-bold">Какой лоток?</span>
+                            <span class="text-[10px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2 py-0.5 rounded-md">UHC</span>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div id="uhc-product-emoji" class="w-11 h-11 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-center text-2xl shrink-0">
+                                🥩
+                            </div>
+                            <div class="min-w-0">
+                                <h2 id="uhc-product-name" class="text-lg font-extrabold text-stone-900 leading-tight truncate">Котлета 10:1</h2>
+                                <p id="uhc-question-text" class="text-xs font-semibold text-stone-600 mt-0.5 leading-snug">Выберите подходящий лоток:</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Баннер результата UHC -->
+                    <div id="uhc-feedback-banner" class="hidden rounded-2xl p-3.5 text-center shadow-md animate-pop border-2 my-auto">
+                        <div id="uhc-feedback-icon" class="text-2xl mb-1">✅</div>
+                        <h3 id="uhc-feedback-title" class="text-lg font-extrabold mb-0.5">ВЕРНО!</h3>
+                        <p id="uhc-feedback-desc" class="text-xs font-medium opacity-90 mb-2"></p>
+                        <div id="uhc-full-card" class="text-left bg-white/95 text-stone-800 p-2.5 rounded-xl text-[11px] mb-2 border border-stone-200 space-y-0.5 font-semibold"></div>
+                        <div class="text-[11px] font-bold opacity-75">Следующий вопрос через <span id="uhc-next-timer">2</span> сек...</div>
+                    </div>
+
+                    <!-- Варианты ответа UHC -->
+                    <div id="uhc-options-container" class="bg-white rounded-2xl border border-stone-200/80 p-2.5 shadow-2xs">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 mb-1.5">
+                            Выберите правильный вариант:
+                        </div>
+                        <div id="uhc-options-grid" class="grid grid-cols-1 gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- ИГРОВОЙ ЭКРАН: ТАЙМЕРЫ -->
+                <div id="timers-game-screen" class="hidden flex-1 flex-col justify-between gap-2.5">
+                    <div class="bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-2xs">
+                        <div class="flex items-center justify-between gap-1.5 mb-2">
+                            <span id="timer-location-badge" class="px-2 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[10px] font-bold">На столе</span>
+                            <span class="text-[10px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2 py-0.5 rounded-md shrink-0">Таймер</span>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div id="timer-product-emoji" class="w-11 h-11 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-center text-2xl shrink-0">
+                                🥬
+                            </div>
+                            <div class="min-w-0">
+                                <h2 id="timer-product-name" class="text-lg font-extrabold text-stone-900 leading-tight truncate">Салат крупный</h2>
+                                <p id="timer-question-text" class="text-xs font-semibold text-stone-600 mt-0.5 leading-snug">Сколько хранится?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Баннер результата Таймеров -->
+                    <div id="timer-feedback-banner" class="hidden rounded-2xl p-3.5 text-center shadow-md animate-pop border-2 my-auto">
+                        <div id="timer-feedback-icon" class="text-2xl mb-1">✅</div>
+                        <h3 id="timer-feedback-title" class="text-lg font-extrabold mb-0.5">ВЕРНО!</h3>
+                        <p id="timer-feedback-desc" class="text-xs font-medium opacity-90 mb-2"></p>
+                        <div class="text-[11px] font-bold opacity-75">Следующий продукт через <span id="timer-next-timer">2</span> сек...</div>
+                    </div>
+
+                    <!-- Варианты ответа Таймеров -->
+                    <div id="timer-options-container" class="bg-white rounded-2xl border border-stone-200/80 p-2.5 shadow-2xs">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 mb-1.5">
+                            Выберите правильный таймер:
+                        </div>
+                        <div id="timer-options-grid" class="grid grid-cols-2 gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- ЭКРАН ИТОГОВ И ОШИБОК -->
+                <div id="summary-screen" class="hidden bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 animate-pop my-auto">
+                    <div class="text-center mb-3">
+                        <div id="summary-icon" class="text-3xl mb-0.5">🏆</div>
+                        <span class="inline-block px-2.5 py-0.5 bg-[#1C4D2B]/10 text-[#1C4D2B] rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1">Сессия завершена</span>
+                        <h2 id="summary-title" class="text-lg font-extrabold text-stone-900">Отличный результат!</h2>
+                        <p id="summary-subtitle" class="text-stone-600 text-xs mt-0.5">Все позиции пройдены без повторений.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                            <div class="text-xl font-extrabold text-emerald-700" id="summary-correct-count">0</div>
+                            <div class="text-[10px] font-bold text-emerald-900 uppercase">Верно</div>
+                        </div>
+                        <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                            <div class="text-xl font-extrabold text-rose-700" id="summary-wrong-count">0</div>
+                            <div class="text-[10px] font-bold text-rose-900 uppercase">Ошибок</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 px-3 py-2 rounded-2xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-between text-xs">
+                        <span class="font-bold text-stone-600">⏱ Время прохождения:</span>
+                        <span id="summary-elapsed-time" class="font-extrabold text-[#1C4D2B] tabular-nums">00:00</span>
+                    </div>
+
+                    <div id="summary-mistakes-wrapper" class="mb-3">
+                        <div class="text-[11px] font-extrabold text-stone-800 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                            <span>⚠️</span>
+                            <span>Ошибки в этой сессии:</span>
+                        </div>
+                        <div id="summary-mistakes-list" class="space-y-2 max-h-[30vh] tma-scroll pr-0.5"></div>
+                    </div>
+
+                    <div id="summary-perfect-box" class="hidden p-3 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-center mb-3">
+                        <div class="text-xs font-extrabold text-[#1C4D2B]">Ни одной ошибки! 🌟</div>
+                        <div class="text-[11px] text-stone-600 mt-0.5">Отличное знание стандартов кухни.</div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <button id="retry-mistakes-btn" onclick="retryMistakes()" class="hidden w-full py-3 px-4 bg-[#E84E0F] hover:bg-[#d1430a] text-white font-extrabold text-xs rounded-2xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <span>🔁</span>
+                            <span>Повторить только ошибки</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="restartCurrentMode()" class="py-2.5 px-3 bg-[#1C4D2B] hover:bg-[#153c21] text-white font-extrabold text-xs rounded-2xl transition flex items-center justify-center gap-1">
+                                <span>▶</span>
+                                <span>Заново</span>
+                            </button>
+                            <button onclick="exitToTrainerSetup()" class="py-2.5 px-3 bg-stone-100 hover:bg-stone-200 text-stone-800 font-extrabold text-xs rounded-2xl transition flex items-center justify-center">
+                                Настройки
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Уведомление Верно / Не верно для UHC -->
-                <div id="uhc-feedback-banner" class="hidden rounded-2xl p-4 text-center shadow-md animate-pop border-2 my-auto">
-                    <div id="uhc-feedback-icon" class="text-3xl mb-1">✅</div>
-                    <h3 id="uhc-feedback-title" class="text-xl font-extrabold mb-1">ВЕРНО!</h3>
-                    <p id="uhc-feedback-desc" class="text-xs sm:text-sm font-medium opacity-90 mb-2.5"></p>
-                    <div id="uhc-full-card" class="text-left bg-white/95 text-stone-800 p-3 rounded-xl text-xs mb-2.5 border border-stone-200 space-y-1 font-semibold"></div>
-                    <div class="text-xs font-bold opacity-75">Следующий вопрос через <span id="uhc-next-timer">2</span> сек...</div>
-                </div>
+            </section>
 
-                <!-- Варианты ответа UHC -->
-                <div id="uhc-options-container" class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">
-                        Выберите правильный вариант:
-                    </div>
-                    <div id="uhc-options-grid" class="grid grid-cols-1 gap-2"></div>
-                </div>
-            </div>
-        </div>
+            <!-- ========================================================= -->
+            <!-- ВКЛАДКА 2: СПРАВОЧНИК ПО КУХНЕ (Сборка, Таймеры, Лотки) -->
+            <!-- ========================================================= -->
+            <section id="tab-content-handbook" class="hidden flex-1 flex-col gap-2.5 animate-pop">
 
-        <!-- ========================================================= -->
-        <!-- РЕЖИМ 3: ТРЕНАЖЕР ПО ТАЙМЕРАМ И ХРАНЕНИЮ -->
-        <!-- ========================================================= -->
-        <div id="mode-timers-wrapper" class="hidden flex-1 flex-col">
-            <!-- Стартовый экран Таймеров -->
-            <div id="timers-start-screen" class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 sm:p-6 animate-pop my-auto">
-                <div class="text-center mb-4">
-                    <span class="inline-block px-3 py-0.5 bg-[#1C4D2B]/10 text-[#1C4D2B] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1.5">Маркировка и сроки</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-1">Тренажер по таймерам</h2>
-                    <p class="text-stone-600 text-xs sm:text-sm leading-snug">
-                        Сроки годности на столе, под столом в холодильнике, в дозаторах, бутылках и пакетах (25 позиций без повторений).
-                    </p>
-                </div>
-
-                <div class="flex flex-col gap-2.5">
-                    <button onclick="startTimersGame()" class="w-full py-3.5 px-6 bg-[#E84E0F] hover:bg-[#d1430a] text-white font-extrabold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                        <span>▶</span>
-                        <span>ИГРАТЬ (ТАЙМЕРЫ)</span>
+                <!-- Переключатель разделов внутри Справочника -->
+                <div class="bg-white rounded-2xl p-1.5 border border-stone-200/80 grid grid-cols-3 gap-1 shrink-0 shadow-2xs">
+                    <button id="hb-subtab-assembly" onclick="switchHandbookSubtab('assembly')" class="py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-[#1C4D2B] text-white">
+                        <span>🍔</span>
+                        <span>Сборка</span>
                     </button>
-                    <button onclick="toggleTimersCheatSheet()" class="w-full py-3 px-4 bg-[#1C4D2B]/10 hover:bg-[#1C4D2B]/20 text-[#1C4D2B] font-extrabold text-xs rounded-2xl transition flex items-center justify-center gap-1.5">
-                        <span>📋</span>
-                        <span>Открыть шпаргалку</span>
+                    <button id="hb-subtab-timers" onclick="switchHandbookSubtab('timers')" class="py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 text-stone-700 hover:bg-stone-50">
+                        <span>⏱️</span>
+                        <span>Таймеры</span>
+                    </button>
+                    <button id="hb-subtab-uhc" onclick="switchHandbookSubtab('uhc')" class="py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 text-stone-700 hover:bg-stone-50">
+                        <span>📥</span>
+                        <span>Лотки</span>
                     </button>
                 </div>
 
-                <!-- Шпаргалка по таймерам -->
-                <div id="timers-cheatsheet" class="hidden mt-4 pt-4 border-t border-stone-200">
-                    <h3 class="font-extrabold text-stone-900 mb-2 text-sm">Все сроки хранения:</h3>
-                    <div id="timers-cheatsheet-list" class="grid grid-cols-1 gap-1.5 text-xs max-h-[45vh] overflow-y-auto pr-1"></div>
-                </div>
-            </div>
-
-            <!-- Игровой экран Таймеров -->
-            <div id="timers-game-screen" class="hidden flex-1 flex-col justify-between gap-3">
-                <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4">
-                    <div class="flex items-center justify-between gap-1.5 mb-2">
-                        <span id="timer-location-badge" class="px-2.5 py-0.5 bg-[#1C4D2B] text-white rounded-md text-[11px] font-bold">На столе</span>
-                        <span class="text-[11px] font-extrabold text-[#E84E0F] bg-[#E84E0F]/10 px-2.5 py-0.5 rounded-md shrink-0">Таймер</span>
+                <!-- Подраздел 1: Сборка бургеров, роллов, салатов и боксов -->
+                <div id="hb-panel-assembly" class="space-y-2 pb-2">
+                    <div class="bg-white rounded-2xl p-3 border border-stone-200/80 text-xs space-y-1.5 shadow-2xs">
+                        <div class="font-extrabold text-[#1C4D2B] text-sm">📌 Основные правила сборки:</div>
+                        <div class="text-stone-700">• <b>Бургеры:</b> собираются по слоям (от пенька к верхушке или от верхушки к пеньку).</div>
+                        <div class="text-stone-700">• <b>Роллы:</b> всегда собираются снизу вверх (от тортильи к начинке).</div>
+                        <div class="text-stone-700">• <b>Соусы и кетчуп:</b> прямой кетчуп — 10 мл; косое нажатие кетчупа (Гранд, Двойной Гранд, Гранд де Люкс) — 15 мл; горчица — 0.6 мл.</div>
+                        <div class="text-stone-700">• <b>Салат:</b> мелкая нарезка (14 г или 20 г) и крупная нарезка (28 г в бургерах/роллах, 50 г в салатах).</div>
                     </div>
 
-                    <div class="flex items-center gap-3 mt-2">
-                        <div id="timer-product-emoji" class="w-12 h-12 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-center text-2xl shrink-0">
-                            🥬
-                        </div>
-                        <div>
-                            <h2 id="timer-product-name" class="text-xl font-extrabold text-stone-900 leading-tight">Салат крупный</h2>
-                            <p id="timer-question-text" class="text-xs font-bold text-stone-600 mt-0.5">Сколько хранится на столе?</p>
-                        </div>
+                    <div id="handbook-menu-cards" class="space-y-2">
+                        <!-- Карточки позиций меню генерируются JS -->
                     </div>
                 </div>
 
-                <!-- Уведомление Верно / Не верно для Таймеров -->
-                <div id="timer-feedback-banner" class="hidden rounded-2xl p-4 text-center shadow-md animate-pop border-2 my-auto">
-                    <div id="timer-feedback-icon" class="text-3xl mb-1">✅</div>
-                    <h3 id="timer-feedback-title" class="text-xl font-extrabold mb-1">ВЕРНО!</h3>
-                    <p id="timer-feedback-desc" class="text-xs sm:text-sm font-medium opacity-90 mb-2.5"></p>
-                    <div class="text-xs font-bold opacity-75">Следующий продукт через <span id="timer-next-timer">2</span> сек...</div>
-                </div>
-
-                <!-- Варианты ответа Таймеров -->
-                <div id="timer-options-container" class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">
-                        Выберите правильный таймер:
+                <!-- Подраздел 2: Таймеры и сроки хранения -->
+                <div id="hb-panel-timers" class="hidden space-y-1.5 pb-2">
+                    <div id="handbook-timers-cards" class="space-y-1.5">
+                        <!-- Карточки таймеров генерируются JS -->
                     </div>
-                    <div id="timer-options-grid" class="grid grid-cols-2 gap-2"></div>
                 </div>
-            </div>
-        </div>
 
-        <!-- ========================================================= -->
-        <!-- ЭКРАН ЗАВЕРШЕНИЯ ИГРЫ И РАБОТЫ НАД ОШИБКАМИ (ОБЩИЙ) -->
-        <!-- ========================================================= -->
-        <div id="summary-screen" class="hidden bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 sm:p-6 animate-pop my-auto">
-            <div class="text-center mb-4">
-                <div id="summary-icon" class="text-4xl mb-1">🏆</div>
-                <span class="inline-block px-3 py-0.5 bg-[#1C4D2B]/10 text-[#1C4D2B] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1">Тренировка завершена</span>
-                <h2 id="summary-title" class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-0.5">Отличный результат!</h2>
-                <p id="summary-subtitle" class="text-stone-600 text-xs sm:text-sm">Вы прошли все позиции без повторений.</p>
-            </div>
-
-            <!-- Итоговая статистика -->
-            <div class="grid grid-cols-2 gap-2.5 mb-4">
-                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-                    <div class="text-2xl font-extrabold text-emerald-700" id="summary-correct-count">0</div>
-                    <div class="text-[11px] font-bold text-emerald-900 uppercase">Верно</div>
+                <!-- Подраздел 3: Лотки UHC и фритюр -->
+                <div id="hb-panel-uhc" class="hidden space-y-2 pb-2">
+                    <div class="bg-white rounded-2xl p-3 border border-stone-200/80 text-xs space-y-1 shadow-2xs">
+                        <div class="font-extrabold text-[#1C4D2B] text-sm">📥 Правила UHC и фритюра:</div>
+                        <div class="text-stone-700">• Новую партию нельзя смешивать со старой в одном лотке.</div>
+                        <div class="text-stone-700">• Рыбное филе укладывается в лоток в один ряд.</div>
+                        <div class="text-stone-700">• Пирожки: остывание 20 мин, таймер 90 мин, принцип «Первым пришел — первым ушел».</div>
+                    </div>
+                    <div id="handbook-uhc-cards" class="space-y-2">
+                        <!-- Карточки лотков UHC генерируются JS -->
+                    </div>
                 </div>
-                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
-                    <div class="text-2xl font-extrabold text-rose-700" id="summary-wrong-count">0</div>
-                    <div class="text-[11px] font-bold text-rose-900 uppercase">Ошибок</div>
-                </div>
-            </div>
 
-            <!-- Список ошибок -->
-            <div id="summary-mistakes-wrapper" class="mb-4">
-                <h3 class="text-xs font-extrabold text-stone-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <span>⚠️</span>
-                    <span>Где были ошибки:</span>
-                </h3>
-                <div id="summary-mistakes-list" class="space-y-2.5 max-h-[34vh] overflow-y-auto pr-1"></div>
-            </div>
+            </section>
 
-            <!-- Сообщение при 100% прохождении -->
-            <div id="summary-perfect-box" class="hidden p-4 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-center mb-4">
-                <div class="text-sm font-extrabold text-[#1C4D2B]">Ни одной ошибки! 🌟</div>
-                <div class="text-xs text-stone-600 mt-0.5">Вы безупречно знаете стандарты этого раздела.</div>
-            </div>
+        </main>
 
-            <!-- Кнопки управления -->
-            <div class="flex flex-col gap-2">
-                <button id="retry-mistakes-btn" onclick="retryMistakes()" class="hidden w-full py-3.5 px-4 bg-[#E84E0F] hover:bg-[#d1430a] text-white font-extrabold text-sm rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                    <span>🔁</span>
-                    <span>Повторить только ошибки</span>
+        <!-- НИЖНЯЯ НАВИГАЦИЯ TELEGRAM MINI APP (2 главные вкладки: Тренажёр и Справочник) -->
+        <nav class="bg-white border-t border-stone-200 shrink-0 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]" style="padding-bottom: env(safe-area-inset-bottom);">
+            <div class="grid grid-cols-2 px-2 py-1.5 gap-2">
+                <button id="bottom-nav-trainer" onclick="switchMainTab('trainer')" class="py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition bg-[#1C4D2B] text-white shadow-2xs">
+                    <span class="text-base leading-none">🎮</span>
+                    <span>Тренажёр</span>
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="restartCurrentMode()" class="py-3 px-4 bg-[#1C4D2B] hover:bg-[#153c21] text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-sm transition flex items-center justify-center gap-1.5">
-                        <span>▶</span>
-                        <span>Заново</span>
-                    </button>
-                    <button onclick="showMenu()" class="py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 font-extrabold text-xs sm:text-sm rounded-2xl transition flex items-center justify-center">
-                        В меню
-                    </button>
-                </div>
+                <button id="bottom-nav-handbook" onclick="switchMainTab('handbook')" class="py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition text-stone-600 hover:bg-stone-100">
+                    <span class="text-base leading-none">📖</span>
+                    <span>Справочник</span>
+                </button>
             </div>
-        </div>
+        </nav>
 
-    </main>
+    </div>
 
     <script>
+        // Инициализация Telegram WebApp SDK (если открыто внутри Telegram)
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) {
+                tg.setHeaderColor('#1C4D2B');
+            }
+        }
+
         // Функция подбора наглядного эмодзи для ингредиента
         function getIngredientEmoji(text) {
             const lower = text.toLowerCase();
@@ -505,10 +580,8 @@
             return '🔸';
         }
 
-        // Полная база технологических карт из PDF-пособия (24 позиции по 5 уровням)
-        // Одинаковые слои (например, котлеты или сыр в одном бургере) унифицированы без подписей "верхнее/нижнее"
+        // База позиций меню (24 позиции по 5 уровням)
         const MENU_ITEMS = [
-            // УРОВЕНЬ 1: Боксы и салаты
             {
                 id: 'snack-box',
                 level: 1,
@@ -588,8 +661,6 @@
                     'Креветки — 3 шт.'
                 ]
             },
-
-            // УРОВЕНЬ 2: Базовые бургеры (5-7 слоёв)
             {
                 id: 'chickenburger',
                 level: 2,
@@ -672,8 +743,6 @@
                     'Верхушка стандартной булочки'
                 ]
             },
-
-            // УРОВЕНЬ 3: Роллы (4-8 слоёв) — всегда собираются снизу вверх!
             {
                 id: 'shrimp-roll',
                 level: 3,
@@ -719,8 +788,6 @@
                     'Мясо 10:1'
                 ]
             },
-
-            // УРОВЕНЬ 4: Многослойные бургеры (8-10 слоёв)
             {
                 id: 'big-chicken',
                 level: 4,
@@ -858,8 +925,6 @@
                     'Булочка Биг Спешиал — верхушка'
                 ]
             },
-
-            // УРОВЕНЬ 5: Экспертный уровень (11-13 слоёв)
             {
                 id: 'grand-de-luxe',
                 level: 5,
@@ -923,176 +988,29 @@
         ];
 
         const LEVELS_INFO = [
-            { level: 1, title: 'Уровень 1: Боксы и салаты', desc: '7 позиций • 3-4 компонента' },
-            { level: 2, title: 'Уровень 2: Базовые бургеры', desc: '6 позиций • 5-7 слоёв' },
-            { level: 3, title: 'Уровень 3: Роллы', desc: '3 позиции • Снизу вверх' },
-            { level: 4, title: 'Уровень 4: Многослойные бургеры', desc: '8 позиций • 8-10 слоёв' },
-            { level: 5, title: 'Уровень 5: Экспертный уровень', desc: '3 позиции • 11-13 слоёв' }
+            { level: 1, title: 'Ур. 1: Боксы и салаты', desc: '7 поз. • 3-4 слоя' },
+            { level: 2, title: 'Ур. 2: Базовые бургеры', desc: '6 поз. • 5-7 слоёв' },
+            { level: 3, title: 'Ур. 3: Роллы', desc: '3 поз. • снизу вверх' },
+            { level: 4, title: 'Ур. 4: Многослойные бургеры', desc: '8 поз. • 8-10 слоёв' },
+            { level: 5, title: 'Ур. 5: Экспертный уровень', desc: '3 поз. • 11-13 слоёв' }
         ];
 
-        // Состояние приложения
-        let activeMode = 'assembly'; // 'assembly' | 'uhc' | 'timers'
-        let selectedLevels = new Set([1, 2, 3, 4, 5]);
-        let buildDirection = 'top'; // 'top' = с верхушки (сверху вниз), 'bottom' = с пенька (снизу вверх)
-        let effectiveDirection = 'top'; // Фактическое направление для текущей позиции (для роллов всегда 'bottom')
-        let currentItem = null;
-        let targetLayers = []; // слои текущей позиции в нужном порядке сборки
-        let currentStepIndex = 0;
-        let currentOptions = []; // массив объектов { uid, text, used }
-        let scoreCorrect = 0;
-        let scoreWrong = 0;
-        let isLocked = false;
-        let nextRoundTimeout = null;
-        let timerInterval = null;
-
-        // Очереди вопросов без повторений и список ошибок за текущую игру
-        let assemblyQueue = [];
-        let assemblyTotalCount = 0;
-        let uhcQueue = [];
-        let uhcTotalCount = 0;
-        let timersQueue = [];
-        let timersTotalCount = 0;
-        let sessionMistakes = []; // { mode, item, qType?, title, subtitle, wrongDetail, correctDetail, layers? }
-
-        // =========================================================
-        // БАЗА ДАННЫХ: ЛОТКИ UHC И ФРИТЮР (из ваших скриншотов)
-        // =========================================================
         const UHC_ITEMS = [
-            {
-                id: 'uhc-10-1',
-                emoji: '🥩',
-                name: 'Котлета 10:1',
-                tray: 'Янтарный глубокий',
-                trayColorEmoji: '🟧',
-                time: '10 минут',
-                maxTotal: '12 шт. (в стопке по 4 шт.)',
-                temp: '75 °C'
-            },
-            {
-                id: 'uhc-4-1',
-                emoji: '🥩',
-                name: 'Котлета 4:1',
-                tray: 'Белый глубокий',
-                trayColorEmoji: '⬜',
-                time: '10 минут',
-                maxTotal: '4 шт. (в стопке по 1 шт.)',
-                temp: '75 °C'
-            },
-            {
-                id: 'uhc-3-1',
-                emoji: '🥩',
-                name: 'Котлета 3:1',
-                tray: 'Серый глубокий',
-                trayColorEmoji: '🩶',
-                time: '15 минут',
-                maxTotal: '4 шт. (в стопке по 2 шт.)',
-                temp: '75 °C'
-            },
-            {
-                id: 'uhc-spicy',
-                emoji: '🍗',
-                name: 'Котлета Пикантная',
-                tray: 'Черный мелкий с метал. вставкой',
-                trayColorEmoji: '⬛',
-                time: '20 минут',
-                maxTotal: '6 шт. (в стопке по 1 шт.)',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-nuggets',
-                emoji: '🍗',
-                name: 'Наггетсы',
-                tray: 'Янтарный широкий с метал. вставкой',
-                trayColorEmoji: '🟧',
-                time: '20 минут',
-                maxTotal: '50 шт. (1 пакет)',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-wings',
-                emoji: '🍖',
-                name: 'Куриные Крылья',
-                tray: 'Желтый с метал. вставкой',
-                trayColorEmoji: '🟨',
-                time: '20 минут',
-                maxTotal: '16–17 шт.',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-strips',
-                emoji: '🍗',
-                name: 'Куриные Стрипсы',
-                tray: 'Янтарный мелкий с метал. вставкой и желтой клипсой',
-                trayColorEmoji: '🟧',
-                time: '20 минут',
-                maxTotal: '16–17 шт.',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-breast',
-                emoji: '🍗',
-                name: 'Куриная грудка',
-                tray: 'Янтарный мелкий с метал. вставкой',
-                trayColorEmoji: '🟧',
-                time: '20 минут',
-                maxTotal: '5 шт. (в стопке по 1 шт.)',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-cheese-snack',
-                emoji: '🧀',
-                name: 'Сырный продукт',
-                tray: 'Зеленый мелкий с метал. вставкой',
-                trayColorEmoji: '🟩',
-                time: '20 минут',
-                maxTotal: '1 сливс',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-fish',
-                emoji: '🐟',
-                name: 'Рыбное Филе',
-                tray: 'Синий мелкий с метал. вставкой',
-                trayColorEmoji: '🟦',
-                time: '20 минут',
-                maxTotal: '8 шт. (в один ряд, по 1 в стопке)',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-chickenburger',
-                emoji: '🍔',
-                name: 'Котлета Чикенбургер',
-                tray: 'Белый мелкий с метал. вставкой',
-                trayColorEmoji: '⬜',
-                time: '20 минут',
-                maxTotal: '7 шт. (в стопке по 1 шт.)',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-shrimp',
-                emoji: '🦐',
-                name: 'Креветки',
-                tray: 'Янтарный мелкий с метал. вставкой и синей клипсой',
-                trayColorEmoji: '🟧',
-                time: '20 минут',
-                maxTotal: '35 шт.',
-                temp: '93 °C'
-            },
-            {
-                id: 'uhc-pies',
-                emoji: '🥧',
-                name: 'Пирожки (в шкафу на прилавке)',
-                tray: 'Поднос с тостерной бумагой / шкаф для пирогов',
-                trayColorEmoji: '🟫',
-                time: '90 минут (остывание 20 мин)',
-                maxTotal: 'По принципу FIFO',
-                temp: 'Шкаф для пирогов'
-            }
+            { id: 'uhc-10-1', emoji: '🥩', name: 'Котлета 10:1', tray: 'Янтарный глубокий', trayColorEmoji: '🟧', time: '10 минут', maxTotal: '12 шт. (в стопке по 4 шт.)', temp: '75 °C' },
+            { id: 'uhc-4-1', emoji: '🥩', name: 'Котлета 4:1', tray: 'Белый глубокий', trayColorEmoji: '⬜', time: '10 минут', maxTotal: '4 шт. (в стопке по 1 шт.)', temp: '75 °C' },
+            { id: 'uhc-3-1', emoji: '🥩', name: 'Котлета 3:1', tray: 'Серый глубокий', trayColorEmoji: '🩶', time: '15 минут', maxTotal: '4 шт. (в стопке по 2 шт.)', temp: '75 °C' },
+            { id: 'uhc-spicy', emoji: '🍗', name: 'Котлета Пикантная', tray: 'Черный мелкий с метал. вставкой', trayColorEmoji: '⬛', time: '20 минут', maxTotal: '6 шт. (в стопке по 1 шт.)', temp: '93 °C' },
+            { id: 'uhc-nuggets', emoji: '🍗', name: 'Наггетсы', tray: 'Янтарный широкий с метал. вставкой', trayColorEmoji: '🟧', time: '20 минут', maxTotal: '50 шт. (1 пакет)', temp: '93 °C' },
+            { id: 'uhc-wings', emoji: '🍖', name: 'Куриные Крылья', tray: 'Желтый с метал. вставкой', trayColorEmoji: '🟨', time: '20 минут', maxTotal: '16–17 шт.', temp: '93 °C' },
+            { id: 'uhc-strips', emoji: '🍗', name: 'Куриные Стрипсы', tray: 'Янтарный мелкий с метал. вставкой и желтой клипсой', trayColorEmoji: '🟧', time: '20 минут', maxTotal: '16–17 шт.', temp: '93 °C' },
+            { id: 'uhc-breast', emoji: '🍗', name: 'Куриная грудка', tray: 'Янтарный мелкий с метал. вставкой', trayColorEmoji: '🟧', time: '20 минут', maxTotal: '5 шт. (в стопке по 1 шт.)', temp: '93 °C' },
+            { id: 'uhc-cheese-snack', emoji: '🧀', name: 'Сырный продукт', tray: 'Зеленый мелкий с метал. вставкой', trayColorEmoji: '🟩', time: '20 минут', maxTotal: '1 сливс', temp: '93 °C' },
+            { id: 'uhc-fish', emoji: '🐟', name: 'Рыбное Филе', tray: 'Синий мелкий с метал. вставкой', trayColorEmoji: '🟦', time: '20 минут', maxTotal: '8 шт. (в один ряд, по 1 в стопке)', temp: '93 °C' },
+            { id: 'uhc-chickenburger', emoji: '🍔', name: 'Котлета Чикенбургер', tray: 'Белый мелкий с метал. вставкой', trayColorEmoji: '⬜', time: '20 минут', maxTotal: '7 шт. (в стопке по 1 шт.)', temp: '93 °C' },
+            { id: 'uhc-shrimp', emoji: '🦐', name: 'Креветки', tray: 'Янтарный мелкий с метал. вставкой и синей клипсой', trayColorEmoji: '🟧', time: '20 минут', maxTotal: '35 шт.', temp: '93 °C' },
+            { id: 'uhc-pies', emoji: '🥧', name: 'Пирожки (в шкафу на прилавке)', tray: 'Поднос с тостерной бумагой / шкаф для пирогов', trayColorEmoji: '🟫', time: '90 минут (остывание 20 мин)', maxTotal: 'По принципу FIFO', temp: 'Шкаф для пирогов' }
         ];
 
-        // =========================================================
-        // БАЗА ДАННЫХ: ТАЙМЕРЫ И СРОКИ ХРАНЕНИЯ (из вашего списка)
-        // =========================================================
         const TIMER_ITEMS = [
             { id: 't-1', emoji: '🥬', name: 'Салат крупный', location: 'На столе', answer: '1 час' },
             { id: 't-2', emoji: '🥬', name: 'Салат мелкий', location: 'На столе', answer: '1 час' },
@@ -1123,70 +1041,191 @@
 
         const ALL_TIMER_OPTIONS = ['1 час', '2 часа', '3 часа', '4 часа', '6 часов', '7 часов', '24 часа', '2 суток', '3 суток', '5 суток'];
 
-        // Переключение вкладок между тренажерами
-        function switchMode(mode) {
-            clearTimers();
-            activeMode = mode;
+        // Состояние приложения
+        let activeMainTab = 'trainer'; // 'trainer' | 'handbook'
+        let selectedSetupMode = 'assembly'; // 'assembly' | 'uhc' | 'timers'
+        let activeGameMode = 'assembly';
+        let selectedLevels = new Set([1, 2, 3, 4, 5]);
+        let buildDirection = 'top';
+        let effectiveDirection = 'top';
+        let currentItem = null;
+        let targetLayers = [];
+        let currentStepIndex = 0;
+        let currentOptions = [];
+        let scoreCorrect = 0;
+        let scoreWrong = 0;
+        let isLocked = false;
+        let nextRoundTimeout = null;
+        let timerInterval = null;
+        let stopwatchInterval = null;
+        let sessionStartTime = null;
+        let elapsedSeconds = 0;
 
-            const tabs = {
-                assembly: document.getElementById('tab-assembly'),
-                uhc: document.getElementById('tab-uhc'),
-                timers: document.getElementById('tab-timers')
+        let assemblyQueue = [];
+        let assemblyTotalCount = 0;
+        let uhcQueue = [];
+        let uhcTotalCount = 0;
+        let timersQueue = [];
+        let timersTotalCount = 0;
+        let sessionMistakes = [];
+
+        // Форматирование секунд в MM:SS
+        function formatDuration(totalSec) {
+            const safeSec = Math.max(0, Math.floor(totalSec));
+            const mins = Math.floor(safeSec / 60);
+            const secs = safeSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Запуск и остановка секундомера сессии
+        function startSessionStopwatch() {
+            stopSessionStopwatch();
+            elapsedSeconds = 0;
+            sessionStartTime = Date.now();
+            document.getElementById('stopwatch-value').textContent = '00:00';
+            stopwatchInterval = setInterval(() => {
+                elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
+                document.getElementById('stopwatch-value').textContent = formatDuration(elapsedSeconds);
+            }, 250);
+        }
+
+        function stopSessionStopwatch() {
+            if (stopwatchInterval) {
+                clearInterval(stopwatchInterval);
+                stopwatchInterval = null;
+            }
+            if (sessionStartTime !== null) {
+                elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
+                document.getElementById('stopwatch-value').textContent = formatDuration(elapsedSeconds);
+            }
+        }
+
+        // Переключение главных вкладок внизу экрана (Тренажёр / Справочник)
+        function switchMainTab(tab) {
+            activeMainTab = tab;
+            const trainerTab = document.getElementById('tab-content-trainer');
+            const handbookTab = document.getElementById('tab-content-handbook');
+            const navTrainer = document.getElementById('bottom-nav-trainer');
+            const navHandbook = document.getElementById('bottom-nav-handbook');
+
+            if (tab === 'trainer') {
+                trainerTab.classList.remove('hidden');
+                handbookTab.classList.add('hidden');
+                navTrainer.className = 'py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition bg-[#1C4D2B] text-white shadow-2xs';
+                navHandbook.className = 'py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition text-stone-600 hover:bg-stone-100';
+                document.getElementById('header-subtitle').textContent = 'Тренажёр кухни • TMA';
+            } else {
+                clearTimers();
+                stopSessionStopwatch();
+                trainerTab.classList.add('hidden');
+                handbookTab.classList.remove('hidden');
+                navHandbook.className = 'py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition bg-[#1C4D2B] text-white shadow-2xs';
+                navTrainer.className = 'py-2 px-3 rounded-2xl flex items-center justify-center gap-2 font-extrabold text-xs transition text-stone-600 hover:bg-stone-100';
+                document.getElementById('header-subtitle').textContent = 'Справочник по стандартам кухни';
+            }
+            document.getElementById('main-scroll-area').scrollTop = 0;
+        }
+
+        // Переключение подразделов внутри Справочника
+        function switchHandbookSubtab(subtab) {
+            const buttons = {
+                assembly: document.getElementById('hb-subtab-assembly'),
+                timers: document.getElementById('hb-subtab-timers'),
+                uhc: document.getElementById('hb-subtab-uhc')
             };
 
-            Object.keys(tabs).forEach(key => {
-                if (key === mode) {
-                    tabs[key].className = 'py-1.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 bg-[#E84E0F] text-white shadow-sm';
+            Object.keys(buttons).forEach(k => {
+                if (k === subtab) {
+                    buttons[k].className = 'py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-[#1C4D2B] text-white';
                 } else {
-                    tabs[key].className = 'py-1.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 text-emerald-100 hover:bg-white/10';
+                    buttons[k].className = 'py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 text-stone-700 hover:bg-stone-50';
                 }
             });
 
-            document.getElementById('mode-assembly-wrapper').classList.toggle('hidden', mode !== 'assembly');
-            document.getElementById('mode-uhc-wrapper').classList.toggle('hidden', mode !== 'uhc');
-            document.getElementById('mode-timers-wrapper').classList.toggle('hidden', mode !== 'timers');
-
-            showMenu();
+            document.getElementById('hb-panel-assembly').classList.toggle('hidden', subtab !== 'assembly');
+            document.getElementById('hb-panel-timers').classList.toggle('hidden', subtab !== 'timers');
+            document.getElementById('hb-panel-uhc').classList.toggle('hidden', subtab !== 'uhc');
         }
 
-        // Переключение направления сборки
+        // Выбор режима на экране настройки тренажёра
+        function selectSetupMode(mode) {
+            selectedSetupMode = mode;
+
+            const modes = ['assembly', 'uhc', 'timers'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`setup-mode-${m}`);
+                const panel = document.getElementById(`setup-panel-${m}`);
+                if (m === mode) {
+                    btn.className = 'py-2 px-1.5 rounded-xl border-2 text-center transition flex flex-col items-center gap-0.5 bg-[#1C4D2B] border-[#1C4D2B] text-white shadow-2xs';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-2 px-1.5 rounded-xl border-2 text-center transition flex flex-col items-center gap-0.5 bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50';
+                    panel.classList.add('hidden');
+                }
+            });
+
+            const btnLabel = document.getElementById('start-btn-label');
+            if (mode === 'assembly') btnLabel.textContent = 'ЗАПУСТИТЬ СБОРКУ';
+            else if (mode === 'uhc') btnLabel.textContent = 'ЗАПУСТИТЬ ЛОТКИ UHC';
+            else btnLabel.textContent = 'ЗАПУСТИТЬ ТАЙМЕРЫ';
+        }
+
+        function launchSelectedTrainer() {
+            if (selectedSetupMode === 'assembly') startGame();
+            else if (selectedSetupMode === 'uhc') startUhcGame();
+            else startTimersGame();
+        }
+
+        function exitToTrainerSetup() {
+            clearTimers();
+            stopSessionStopwatch();
+            document.getElementById('stats-bar').classList.add('hidden');
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('uhc-game-screen').classList.add('hidden');
+            document.getElementById('uhc-game-screen').classList.remove('flex');
+            document.getElementById('timers-game-screen').classList.add('hidden');
+            document.getElementById('timers-game-screen').classList.remove('flex');
+            document.getElementById('trainer-setup-screen').classList.remove('hidden');
+        }
+
         function setBuildDirection(dir) {
             buildDirection = dir;
             const topBtn = document.getElementById('dir-top-btn');
             const bottomBtn = document.getElementById('dir-bottom-btn');
 
             if (dir === 'top') {
-                topBtn.className = 'p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#1C4D2B] border-[#1C4D2B] text-white shadow-sm';
-                bottomBtn.className = 'p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-stone-200 text-stone-700 hover:bg-stone-50';
+                topBtn.className = 'py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#1C4D2B] border-[#1C4D2B] text-white';
+                bottomBtn.className = 'py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50';
             } else {
-                bottomBtn.className = 'p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#1C4D2B] border-[#1C4D2B] text-white shadow-sm';
-                topBtn.className = 'p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-stone-200 text-stone-700 hover:bg-stone-50';
+                bottomBtn.className = 'py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#1C4D2B] border-[#1C4D2B] text-white';
+                topBtn.className = 'py-2 px-2.5 rounded-xl border-2 text-left transition bg-[#F7F4F0] border-stone-200 text-stone-700 hover:bg-stone-50';
             }
         }
 
-        // Инициализация стартового экрана
-        function initStartScreen() {
+        function initLevelsSetup() {
             const container = document.getElementById('levels-container');
             container.innerHTML = '';
 
             LEVELS_INFO.forEach(lvl => {
                 const isChecked = selectedLevels.has(lvl.level);
                 const card = document.createElement('div');
-                card.className = `p-2.5 rounded-xl border-2 cursor-pointer transition flex items-center gap-2.5 ${
-                    isChecked ? 'bg-[#1C4D2B]/5 border-[#1C4D2B] shadow-2xs' : 'bg-white border-stone-200 hover:bg-stone-50'
+                card.className = `py-2 px-2.5 rounded-xl border-2 cursor-pointer transition flex items-center justify-between gap-2 ${
+                    isChecked ? 'bg-[#1C4D2B]/5 border-[#1C4D2B]' : 'bg-[#F7F4F0] border-stone-200 hover:bg-stone-50'
                 }`;
                 card.onclick = () => toggleLevel(lvl.level);
 
                 card.innerHTML = `
-                    <div class="w-4 h-4 rounded flex items-center justify-center border-2 shrink-0 ${
-                        isChecked ? 'bg-[#1C4D2B] border-[#1C4D2B] text-white' : 'border-stone-300 bg-white'
-                    }">
-                        ${isChecked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-4 h-4 rounded flex items-center justify-center border-2 shrink-0 ${
+                            isChecked ? 'bg-[#1C4D2B] border-[#1C4D2B] text-white' : 'border-stone-300 bg-white'
+                        }">
+                            ${isChecked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </div>
+                        <span class="text-xs font-extrabold text-stone-800 truncate">${lvl.title}</span>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-extrabold text-stone-800 leading-tight truncate">${lvl.title}</div>
-                        <div class="text-[11px] text-stone-500 font-medium truncate">${lvl.desc}</div>
-                    </div>
+                    <span class="text-[10px] text-stone-500 font-semibold shrink-0">${lvl.desc}</span>
                 `;
                 container.appendChild(card);
             });
@@ -1194,60 +1233,17 @@
 
         function toggleLevel(level) {
             if (selectedLevels.has(level)) {
-                if (selectedLevels.size > 1) {
-                    selectedLevels.delete(level);
-                }
+                if (selectedLevels.size > 1) selectedLevels.delete(level);
             } else {
                 selectedLevels.add(level);
             }
-            initStartScreen();
+            initLevelsSetup();
         }
 
         function toggleAllLevels() {
-            if (selectedLevels.size === 5) {
-                selectedLevels = new Set([2]); // оставляем базовые бургеры по умолчанию при сбросе
-            } else {
-                selectedLevels = new Set([1, 2, 3, 4, 5]);
-            }
-            initStartScreen();
-        }
-
-        function showMenu() {
-            clearTimers();
-            document.getElementById('stats-bar').classList.add('hidden');
-            document.getElementById('summary-screen').classList.add('hidden');
-
-            // Скрываем игровые экраны всех режимов и показываем стартовые
-            document.getElementById('game-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('flex');
-            document.getElementById('start-screen').classList.remove('hidden');
-
-            document.getElementById('uhc-game-screen').classList.add('hidden');
-            document.getElementById('uhc-game-screen').classList.remove('flex');
-            document.getElementById('uhc-start-screen').classList.remove('hidden');
-
-            document.getElementById('timers-game-screen').classList.add('hidden');
-            document.getElementById('timers-game-screen').classList.remove('flex');
-            document.getElementById('timers-start-screen').classList.remove('hidden');
-        }
-
-        function startGame(customItems = null) {
-            scoreCorrect = 0;
-            scoreWrong = 0;
-            sessionMistakes = [];
-            updateScoreUI();
-
-            const pool = customItems || MENU_ITEMS.filter(item => selectedLevels.has(item.level));
-            assemblyQueue = shuffleArray(pool);
-            assemblyTotalCount = assemblyQueue.length;
-
-            document.getElementById('summary-screen').classList.add('hidden');
-            document.getElementById('start-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('hidden');
-            document.getElementById('game-screen').classList.add('flex');
-            document.getElementById('stats-bar').classList.remove('hidden');
-
-            loadNextItem();
+            if (selectedLevels.size === 5) selectedLevels = new Set([2]);
+            else selectedLevels = new Set([1, 2, 3, 4, 5]);
+            initLevelsSetup();
         }
 
         function clearTimers() {
@@ -1255,7 +1251,6 @@
             if (timerInterval) clearInterval(timerInterval);
         }
 
-        // Перемешивание массива (Фишер-Йетс)
         function shuffleArray(array) {
             const arr = [...array];
             for (let i = arr.length - 1; i > 0; i--) {
@@ -1265,7 +1260,36 @@
             return arr;
         }
 
-        // Загрузка следующей позиции из очереди без повторений
+        function updateScoreUI() {
+            document.getElementById('score-correct').textContent = scoreCorrect;
+            document.getElementById('score-wrong').textContent = scoreWrong;
+        }
+
+        // =========================================================
+        // ЛОГИКА ТРЕНАЖЁРА: СБОРКА ПО СЛОЯМ
+        // =========================================================
+        function startGame(customItems = null) {
+            activeGameMode = 'assembly';
+            scoreCorrect = 0;
+            scoreWrong = 0;
+            sessionMistakes = [];
+            updateScoreUI();
+            startSessionStopwatch();
+
+            const pool = customItems || MENU_ITEMS.filter(item => selectedLevels.has(item.level));
+            assemblyQueue = shuffleArray(pool);
+            assemblyTotalCount = assemblyQueue.length;
+
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('trainer-setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            document.getElementById('stats-bar').classList.remove('hidden');
+            document.getElementById('stats-bar').classList.add('flex');
+
+            loadNextItem();
+        }
+
         function loadNextItem() {
             clearTimers();
             isLocked = false;
@@ -1278,16 +1302,12 @@
 
             currentItem = assemblyQueue.shift();
             const currentNumber = assemblyTotalCount - assemblyQueue.length;
-
-            // Для роллов ВСЕГДА сборка снизу вверх (от тортильи к начинке)
             effectiveDirection = currentItem.isRoll ? 'bottom' : buildDirection;
 
-            // Формируем целевой массив слоев в нужном направлении
-            targetLayers = effectiveDirection === 'top' 
-                ? [...currentItem.layers].reverse() 
+            targetLayers = effectiveDirection === 'top'
+                ? [...currentItem.layers].reverse()
                 : [...currentItem.layers];
 
-            // Создаем список кнопок из всех слоев текущего бургера/позиции в случайном порядке
             const rawOptions = targetLayers.map((layerText, index) => ({
                 uid: `opt-${index}-${Math.random().toString(36).substr(2, 5)}`,
                 text: layerText,
@@ -1296,34 +1316,25 @@
 
             currentOptions = shuffleArray(rawOptions);
 
-            // Сброс UI
             document.getElementById('feedback-banner').classList.add('hidden');
             document.getElementById('correct-recipe-box').classList.add('hidden');
             document.getElementById('options-container').classList.remove('hidden');
 
-            document.getElementById('item-level-badge').textContent = `Уровень ${currentItem.level} • Позиция ${currentNumber} из ${assemblyTotalCount}`;
+            document.getElementById('item-level-badge').textContent = `Ур. ${currentItem.level} • ${currentNumber}/${assemblyTotalCount}`;
             document.getElementById('item-title').textContent = currentItem.name;
             document.getElementById('item-hint').textContent = currentItem.hint;
 
-            // Показываем бейдж принудительной сборки снизу вверх для роллов
             const rollBadge = document.getElementById('roll-force-badge');
-            if (currentItem.isRoll) {
-                rollBadge.classList.remove('hidden');
-            } else {
-                rollBadge.classList.add('hidden');
-            }
+            rollBadge.classList.toggle('hidden', !currentItem.isRoll);
 
-            // Обновляем подпись и визуальное направление стека
             const stackContainer = document.getElementById('assembled-stack');
             const stackLabel = document.getElementById('stack-direction-label');
             if (effectiveDirection === 'top') {
-                stackLabel.textContent = 'Собранные слои (с верхушки к пеньку):';
+                stackLabel.textContent = 'Собранные (с верхушки ⬇️):';
                 stackContainer.classList.remove('flex-col-reverse');
                 stackContainer.classList.add('flex-col');
             } else {
-                stackLabel.textContent = currentItem.isRoll 
-                    ? 'Собранные слои ролла (снизу вверх):' 
-                    : 'Собранные слои (от пенька к верхушке):';
+                stackLabel.textContent = currentItem.isRoll ? 'Ролл (снизу вверх ⬆️):' : 'Собранные (с пенька ⬆️):';
                 stackContainer.classList.remove('flex-col');
                 stackContainer.classList.add('flex-col-reverse');
             }
@@ -1333,35 +1344,20 @@
             renderOptionsGrid();
         }
 
-        function updateScoreUI() {
-            document.getElementById('score-correct').textContent = scoreCorrect;
-            document.getElementById('score-wrong').textContent = scoreWrong;
-        }
-
         function updateProgressUI() {
             const total = targetLayers.length;
             const pct = Math.round((currentStepIndex / total) * 100);
             document.getElementById('progress-bar').style.width = `${pct}%`;
             document.getElementById('item-progress-text').textContent = `Слой ${currentStepIndex} из ${total}`;
-            
-            if (currentStepIndex < total) {
-                document.getElementById('step-indicator').textContent = `Выберите ${currentStepIndex + 1}-й слой`;
-            } else {
-                document.getElementById('step-indicator').textContent = `Готово!`;
-            }
+            document.getElementById('step-indicator').textContent = currentStepIndex < total ? `${currentStepIndex + 1}-й слой` : 'Готово!';
         }
 
-        // Отрисовка уже собранных слоев
         function renderAssembledStack() {
             const stackContainer = document.getElementById('assembled-stack');
             stackContainer.innerHTML = '';
 
             if (currentStepIndex === 0) {
-                stackContainer.innerHTML = `
-                    <div class="text-center text-sm text-stone-400 py-2 font-medium">
-                        Нажимайте на ингредиенты снизу в правильном порядке
-                    </div>
-                `;
+                stackContainer.innerHTML = `<div class="text-center text-xs text-stone-400 py-1 font-medium">Нажимайте на ингредиенты снизу по очереди</div>`;
                 return;
             }
 
@@ -1369,20 +1365,19 @@
                 const layerText = targetLayers[i];
                 const emoji = getIngredientEmoji(layerText);
                 const badge = document.createElement('div');
-                badge.className = 'bg-white border-2 border-[#1C4D2B]/30 text-stone-900 px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between shadow-2xs animate-pop';
+                badge.className = 'bg-white border border-[#1C4D2B]/30 text-stone-900 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center justify-between animate-pop';
                 badge.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-[#1C4D2B] text-white text-xs flex items-center justify-center font-extrabold shrink-0">${i + 1}</span>
-                        <span class="text-lg leading-none">${emoji}</span>
-                        <span>${layerText}</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-4 h-4 rounded-full bg-[#1C4D2B] text-white text-[10px] flex items-center justify-center font-extrabold shrink-0">${i + 1}</span>
+                        <span class="text-sm leading-none shrink-0">${emoji}</span>
+                        <span class="truncate">${layerText}</span>
                     </div>
-                    <span class="text-[#1C4D2B] text-sm font-extrabold">✓</span>
+                    <span class="text-[#1C4D2B] text-xs font-extrabold shrink-0">✓</span>
                 `;
                 stackContainer.appendChild(badge);
             }
         }
 
-        // Отрисовка кнопок выбора в рандомном порядке (компактный вид для 9:16)
         function renderOptionsGrid() {
             const grid = document.getElementById('ingredients-grid');
             grid.innerHTML = '';
@@ -1391,19 +1386,19 @@
                 const btn = document.createElement('button');
                 btn.disabled = opt.used || isLocked;
                 const emoji = getIngredientEmoji(opt.text);
-                
+
                 if (opt.used) {
-                    btn.className = 'py-2.5 px-3 rounded-xl border border-stone-200 bg-stone-100 text-stone-400 text-left text-xs sm:text-sm font-semibold line-through opacity-45 cursor-not-allowed transition flex items-center gap-2';
+                    btn.className = 'py-2 px-2.5 rounded-xl border border-stone-200 bg-stone-100 text-stone-400 text-left text-xs font-semibold line-through opacity-45 cursor-not-allowed flex items-center gap-2';
                 } else {
-                    btn.className = 'py-2.5 px-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] hover:bg-[#E84E0F]/5 active:scale-[0.98] text-stone-800 text-left text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer flex items-center justify-between gap-2';
+                    btn.className = 'py-2 px-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] active:scale-[0.98] text-stone-800 text-left text-xs font-bold transition cursor-pointer flex items-center justify-between gap-2';
                 }
 
                 btn.innerHTML = `
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-lg leading-none shrink-0">${emoji}</span>
+                        <span class="text-base leading-none shrink-0">${emoji}</span>
                         <span class="leading-snug">${opt.text}</span>
                     </div>
-                    ${!opt.used ? '<span class="text-stone-300 text-base font-bold leading-none shrink-0">+</span>' : ''}
+                    ${!opt.used ? '<span class="text-stone-300 text-sm font-bold leading-none shrink-0">+</span>' : ''}
                 `;
 
                 btn.onclick = () => handleOptionClick(opt);
@@ -1411,32 +1406,25 @@
             });
         }
 
-        // Обработка нажатия на ингредиент
         function handleOptionClick(selectedOption) {
             if (isLocked || selectedOption.used) return;
-
             const expectedLayerText = targetLayers[currentStepIndex];
 
-            // Сравниваем текст выбранного слоя с ожидаемым слоем по порядку
             if (selectedOption.text === expectedLayerText) {
-                // ВЕРНЫЙ СЛОЙ
                 selectedOption.used = true;
                 currentStepIndex++;
                 updateProgressUI();
                 renderAssembledStack();
                 renderOptionsGrid();
 
-                // Проверяем, собран ли весь бургер/позиция
                 if (currentStepIndex === targetLayers.length) {
                     handleRoundComplete(true);
                 }
             } else {
-                // НЕВЕРНЫЙ СЛОЙ -> Сразу завершаем раунд как ошибочный и даем другой бургер
                 handleRoundComplete(false, selectedOption.text, expectedLayerText);
             }
         }
 
-        // Завершение раунда (Верно или Не верно)
         function handleRoundComplete(isSuccess, wrongChoice = '', expectedChoice = '') {
             isLocked = true;
             renderOptionsGrid();
@@ -1448,9 +1436,8 @@
             const recipeBox = document.getElementById('correct-recipe-box');
             const recipeHeader = document.getElementById('correct-recipe-header');
             const recipeList = document.getElementById('correct-recipe-list');
-            const optionsContainer = document.getElementById('options-container');
 
-            optionsContainer.classList.add('hidden');
+            document.getElementById('options-container').classList.add('hidden');
             banner.classList.remove('hidden', 'bg-emerald-50', 'border-[#1C4D2B]', 'text-emerald-950', 'bg-rose-50', 'border-rose-400', 'text-rose-950', 'animate-shake');
 
             let delaySeconds = 2;
@@ -1458,53 +1445,43 @@
             if (isSuccess) {
                 scoreCorrect++;
                 updateScoreUI();
-
                 banner.classList.add('bg-emerald-50', 'border-[#1C4D2B]', 'text-emerald-950');
                 icon.textContent = '🎉';
                 title.textContent = 'ВЕРНО!';
-                desc.textContent = `Позиция «${currentItem.name}» собрана идеально по стандарту!`;
+                desc.textContent = `«${currentItem.name}» собрана верно!`;
                 recipeBox.classList.add('hidden');
-                delaySeconds = 2;
             } else {
                 scoreWrong++;
                 updateScoreUI();
 
-                // Сохраняем ошибку в итоговый отчет (позиция не возвращается в очередь и не повторяется)
                 sessionMistakes.push({
                     mode: 'assembly',
                     item: currentItem,
                     title: `🍔 ${currentItem.name}`,
-                    subtitle: `Уровень ${currentItem.level}`,
-                    wrongDetail: `Ошибка на ${currentStepIndex + 1}-м слое: выбрано «${wrongChoice}» вместо «${expectedChoice}»`,
+                    subtitle: `Ур. ${currentItem.level}`,
+                    wrongDetail: `Слой ${currentStepIndex + 1}: выбрано «${wrongChoice}» вместо «${expectedChoice}»`,
                     layers: [...targetLayers]
                 });
 
                 banner.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950', 'animate-shake');
                 icon.textContent = '❌';
                 title.textContent = 'НЕ ВЕРНО!';
-                desc.innerHTML = `Вы нажали: <span class="underline font-extrabold">${wrongChoice}</span>.<br>Нужно было: <span class="font-extrabold">${expectedChoice}</span>.`;
+                desc.innerHTML = `Выбрано: <span class="underline font-extrabold">${wrongChoice}</span>.<br>Нужно: <span class="font-extrabold">${expectedChoice}</span>.`;
 
-                // Показываем полный правильный состав в выбранном направлении
-                recipeHeader.textContent = effectiveDirection === 'top' 
-                    ? 'Правильный порядок сборки (с верхушки к пеньку):' 
-                    : (currentItem.isRoll ? 'Правильный порядок сборки ролла (снизу вверх):' : 'Правильный порядок сборки (от пенька к верхушке):');
+                recipeHeader.textContent = effectiveDirection === 'top'
+                    ? 'Правильный порядок (с верхушки ⬇️):'
+                    : (currentItem.isRoll ? 'Ролл (снизу вверх ⬆️):' : 'Правильный порядок (с пенька ⬆️):');
 
-                recipeList.innerHTML = '';
-                targetLayers.forEach(layer => {
-                    const li = document.createElement('li');
-                    li.textContent = `${getIngredientEmoji(layer)} ${layer}`;
-                    recipeList.appendChild(li);
-                });
+                recipeList.innerHTML = targetLayers.map(layer => `<li>${getIngredientEmoji(layer)} ${layer}</li>`).join('');
                 recipeBox.classList.remove('hidden');
                 delaySeconds = 3;
             }
 
-            // Обратный отсчет до следующей позиции или завершения
             let remaining = delaySeconds;
             const isLast = assemblyQueue.length === 0;
             const timerParent = document.getElementById('next-timer').parentElement;
-            timerParent.innerHTML = isLast 
-                ? `Итоги игры через <span id="next-timer">${remaining}</span> сек...` 
+            timerParent.innerHTML = isLast
+                ? `Итоги через <span id="next-timer">${remaining}</span> сек...`
                 : `Следующая позиция через <span id="next-timer">${remaining}</span> сек...`;
 
             timerInterval = setInterval(() => {
@@ -1515,105 +1492,37 @@
                 }
             }, 1000);
 
-            nextRoundTimeout = setTimeout(() => {
-                loadNextItem();
-            }, delaySeconds * 1000);
-        }
-
-        // Запуск инициализации при загрузке
-        window.onload = function() {
-            initTheme();
-            initStartScreen();
-            initCheatSheets();
-        };
-
-        // Управление светлой и темной темой
-        function initTheme() {
-            const savedTheme = localStorage.getItem('vit_trainer_theme');
-            if (savedTheme === 'dark') {
-                document.body.classList.add('dark-theme');
-                document.getElementById('theme-toggle-btn').textContent = '☀️';
-            }
-        }
-
-        function toggleTheme() {
-            const isDark = document.body.classList.toggle('dark-theme');
-            const btn = document.getElementById('theme-toggle-btn');
-            if (isDark) {
-                btn.textContent = '☀️';
-                localStorage.setItem('vit_trainer_theme', 'dark');
-            } else {
-                btn.textContent = '🌙';
-                localStorage.setItem('vit_trainer_theme', 'light');
-            }
-        }
-
-        // Заполнение шпаргалок для UHC и Таймеров
-        function initCheatSheets() {
-            const uhcList = document.getElementById('uhc-cheatsheet-list');
-            uhcList.innerHTML = UHC_ITEMS.map(item => `
-                <div class="p-3 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-start gap-2.5">
-                    <span class="text-xl shrink-0">${item.emoji}</span>
-                    <div class="flex-1">
-                        <div class="font-extrabold text-stone-900">${item.name}</div>
-                        <div class="text-stone-700">${item.trayColorEmoji} Лоток: <span class="font-bold">${item.tray}</span></div>
-                        <div class="text-stone-600 text-xs mt-0.5">⏱️ ${item.time} • 📦 Макс: ${item.maxTotal}</div>
-                    </div>
-                </div>
-            `).join('');
-
-            const timersList = document.getElementById('timers-cheatsheet-list');
-            timersList.innerHTML = TIMER_ITEMS.map(item => `
-                <div class="p-2.5 rounded-xl bg-[#F7F4F0] border border-stone-200 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg shrink-0">${item.emoji}</span>
-                        <div>
-                            <div class="font-extrabold text-stone-900 leading-tight">${item.name}</div>
-                            <div class="text-xs text-stone-500">${item.location}</div>
-                        </div>
-                    </div>
-                    <span class="px-2.5 py-1 bg-[#1C4D2B] text-white rounded-lg text-xs font-extrabold shrink-0">${item.answer}</span>
-                </div>
-            `).join('');
-        }
-
-        function toggleUhcCheatSheet() {
-            document.getElementById('uhc-cheatsheet').classList.toggle('hidden');
-        }
-
-        function toggleTimersCheatSheet() {
-            document.getElementById('timers-cheatsheet').classList.toggle('hidden');
+            nextRoundTimeout = setTimeout(loadNextItem, delaySeconds * 1000);
         }
 
         // =========================================================
-        // ЛОГИКА ТРЕНАЖЕРА 2: ЛОТКИ UHC И КОЛИЧЕСТВО ШТУК
+        // ЛОГИКА ТРЕНАЖЁРА: ЛОТКИ UHC
         // =========================================================
         function buildAllUhcTasks() {
             const tasks = [];
-            const questionTypes = ['tray', 'maxTotal', 'time'];
-            UHC_ITEMS.forEach(item => {
-                questionTypes.forEach(qType => {
-                    tasks.push({ item, qType });
-                });
+            ['tray', 'maxTotal', 'time'].forEach(qType => {
+                UHC_ITEMS.forEach(item => tasks.push({ item, qType }));
             });
             return tasks;
         }
 
         function startUhcGame(customTasks = null) {
+            activeGameMode = 'uhc';
             scoreCorrect = 0;
             scoreWrong = 0;
             sessionMistakes = [];
             updateScoreUI();
+            startSessionStopwatch();
 
-            const pool = customTasks || buildAllUhcTasks();
-            uhcQueue = shuffleArray(pool);
+            uhcQueue = shuffleArray(customTasks || buildAllUhcTasks());
             uhcTotalCount = uhcQueue.length;
 
             document.getElementById('summary-screen').classList.add('hidden');
-            document.getElementById('uhc-start-screen').classList.add('hidden');
+            document.getElementById('trainer-setup-screen').classList.add('hidden');
             document.getElementById('uhc-game-screen').classList.remove('hidden');
             document.getElementById('uhc-game-screen').classList.add('flex');
             document.getElementById('stats-bar').classList.remove('hidden');
+            document.getElementById('stats-bar').classList.add('flex');
 
             loadNextUhcQuestion();
         }
@@ -1638,23 +1547,23 @@
             let distractors = [];
 
             if (qType === 'tray') {
-                qBadge = `📥 Выбор лотка • ${currentNum} из ${uhcTotalCount}`;
-                qText = 'В какой лоток выкладывается этот продукт?';
+                qBadge = `📥 Лоток • ${currentNum}/${uhcTotalCount}`;
+                qText = 'В какой лоток выкладывается продукт?';
                 correctAnswer = `${item.trayColorEmoji} ${item.tray}`;
-                const allTrays = [...new Set(UHC_ITEMS.map(x => `${x.trayColorEmoji} ${x.tray}`))];
-                distractors = shuffleArray(allTrays.filter(t => t !== correctAnswer)).slice(0, 3);
+                const all = [...new Set(UHC_ITEMS.map(x => `${x.trayColorEmoji} ${x.tray}`))];
+                distractors = shuffleArray(all.filter(t => t !== correctAnswer)).slice(0, 3);
             } else if (qType === 'maxTotal') {
-                qBadge = `🔢 Максимум штук • ${currentNum} из ${uhcTotalCount}`;
-                qText = 'Сколько максимум штук помещается в лоток?';
+                qBadge = `🔢 Максимум • ${currentNum}/${uhcTotalCount}`;
+                qText = 'Сколько максимум штук в лотке?';
                 correctAnswer = `📦 ${item.maxTotal}`;
-                const allCounts = [...new Set(UHC_ITEMS.map(x => `📦 ${x.maxTotal}`))];
-                distractors = shuffleArray(allCounts.filter(c => c !== correctAnswer)).slice(0, 3);
+                const all = [...new Set(UHC_ITEMS.map(x => `📦 ${x.maxTotal}`))];
+                distractors = shuffleArray(all.filter(c => c !== correctAnswer)).slice(0, 3);
             } else {
-                qBadge = `⏱️ Таймер UHC • ${currentNum} из ${uhcTotalCount}`;
-                qText = 'Сколько составляет срок хранения готового продукта?';
+                qBadge = `⏱️ Таймер UHC • ${currentNum}/${uhcTotalCount}`;
+                qText = 'Сколько хранится готовый продукт?';
                 correctAnswer = `⏱️ ${item.time}`;
-                const allTimes = [...new Set(UHC_ITEMS.map(x => `⏱️ ${x.time}`))];
-                distractors = shuffleArray(allTimes.filter(t => t !== correctAnswer)).slice(0, 3);
+                const all = [...new Set(UHC_ITEMS.map(x => `⏱️ ${x.time}`))];
+                distractors = shuffleArray(all.filter(t => t !== correctAnswer)).slice(0, 3);
             }
 
             const options = shuffleArray([correctAnswer, ...distractors]);
@@ -1672,8 +1581,8 @@
 
             options.forEach(optText => {
                 const btn = document.createElement('button');
-                btn.className = 'p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] hover:bg-[#E84E0F]/5 active:scale-[0.98] text-stone-800 text-left text-sm sm:text-base font-bold shadow-2xs transition cursor-pointer flex items-center justify-between gap-2';
-                btn.innerHTML = `<span>${optText}</span><span class="text-stone-300 font-bold">➔</span>`;
+                btn.className = 'p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] active:scale-[0.98] text-stone-800 text-left text-xs font-bold transition cursor-pointer flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${optText}</span><span class="text-stone-300 font-bold shrink-0">➔</span>`;
                 btn.onclick = () => handleUhcAnswer(optText === correctAnswer, optText, correctAnswer, task);
                 grid.appendChild(btn);
             });
@@ -1700,40 +1609,38 @@
                 banner.classList.add('bg-emerald-50', 'border-[#1C4D2B]', 'text-emerald-950');
                 icon.textContent = '🎉';
                 title.textContent = 'ВЕРНО!';
-                desc.textContent = `Отлично! Правильный ответ: ${correct}`;
+                desc.textContent = `Правильно: ${correct}`;
             } else {
                 scoreWrong++;
                 updateScoreUI();
-
                 const qLabel = task.qType === 'tray' ? 'Выбор лотка' : (task.qType === 'maxTotal' ? 'Максимум штук' : 'Время хранения');
                 sessionMistakes.push({
                     mode: 'uhc',
-                    task: task,
+                    task,
                     title: `${item.emoji} ${item.name}`,
                     subtitle: qLabel,
-                    wrongDetail: `Ваш ответ: ${chosen}`,
-                    correctDetail: `Правильно: ${correct}`
+                    wrongDetail: `Ответ: ${chosen}`,
+                    correctDetail: `Верно: ${correct}`
                 });
-
                 banner.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950', 'animate-shake');
                 icon.textContent = '❌';
                 title.textContent = 'НЕ ВЕРНО!';
-                desc.innerHTML = `Вы выбрали: <span class="underline font-extrabold">${chosen}</span>.<br>Правильно: <span class="font-extrabold">${correct}</span>`;
+                desc.innerHTML = `Выбрано: <span class="underline font-extrabold">${chosen}</span>.<br>Верно: <span class="font-extrabold">${correct}</span>`;
                 delay = 3;
             }
 
             fullCard.innerHTML = `
                 <div>${item.emoji} <b>${item.name}</b></div>
                 <div>${item.trayColorEmoji} Лоток: <b>${item.tray}</b></div>
-                <div>📦 Макс. кол-во: <b>${item.maxTotal}</b></div>
-                <div>⏱️ Время хранения: <b>${item.time}</b> (${item.temp})</div>
+                <div>📦 Макс.: <b>${item.maxTotal}</b></div>
+                <div>⏱️ Срок: <b>${item.time}</b> (${item.temp})</div>
             `;
 
             let rem = delay;
             const isLast = uhcQueue.length === 0;
             const timerParent = document.getElementById('uhc-next-timer').parentElement;
-            timerParent.innerHTML = isLast 
-                ? `Итоги игры через <span id="uhc-next-timer">${rem}</span> сек...` 
+            timerParent.innerHTML = isLast
+                ? `Итоги через <span id="uhc-next-timer">${rem}</span> сек...`
                 : `Следующий вопрос через <span id="uhc-next-timer">${rem}</span> сек...`;
 
             timerInterval = setInterval(() => {
@@ -1748,23 +1655,25 @@
         }
 
         // =========================================================
-        // ЛОГИКА ТРЕНАЖЕРА 3: ТАЙМЕРЫ ХРАНЕНИЯ
+        // ЛОГИКА ТРЕНАЖЁРА: ТАЙМЕРЫ
         // =========================================================
         function startTimersGame(customItems = null) {
+            activeGameMode = 'timers';
             scoreCorrect = 0;
             scoreWrong = 0;
             sessionMistakes = [];
             updateScoreUI();
+            startSessionStopwatch();
 
-            const pool = customItems || TIMER_ITEMS;
-            timersQueue = shuffleArray(pool);
+            timersQueue = shuffleArray(customItems || TIMER_ITEMS);
             timersTotalCount = timersQueue.length;
 
             document.getElementById('summary-screen').classList.add('hidden');
-            document.getElementById('timers-start-screen').classList.add('hidden');
+            document.getElementById('trainer-setup-screen').classList.add('hidden');
             document.getElementById('timers-game-screen').classList.remove('hidden');
             document.getElementById('timers-game-screen').classList.add('flex');
             document.getElementById('stats-bar').classList.remove('hidden');
+            document.getElementById('stats-bar').classList.add('flex');
 
             loadNextTimerQuestion();
         }
@@ -1780,24 +1689,23 @@
 
             const item = timersQueue.shift();
             const currentNum = timersTotalCount - timersQueue.length;
-
             const distractors = shuffleArray(ALL_TIMER_OPTIONS.filter(t => t !== item.answer)).slice(0, 3);
             const options = shuffleArray([item.answer, ...distractors]);
 
             document.getElementById('timer-feedback-banner').classList.add('hidden');
             document.getElementById('timer-options-container').classList.remove('hidden');
 
-            document.getElementById('timer-location-badge').textContent = `📍 ${item.location} • ${currentNum} из ${timersTotalCount}`;
+            document.getElementById('timer-location-badge').textContent = `📍 ${item.location} • ${currentNum}/${timersTotalCount}`;
             document.getElementById('timer-product-emoji').textContent = item.emoji;
             document.getElementById('timer-product-name').textContent = item.name;
-            document.getElementById('timer-question-text').textContent = `Условие: ${item.location}. Какой таймер ставим?`;
+            document.getElementById('timer-question-text').textContent = `Условие: ${item.location}. Какой таймер?`;
 
             const grid = document.getElementById('timer-options-grid');
             grid.innerHTML = '';
 
             options.forEach(optTime => {
                 const btn = document.createElement('button');
-                btn.className = 'p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] hover:bg-[#E84E0F]/5 active:scale-[0.98] text-stone-800 text-center text-base sm:text-lg font-extrabold shadow-2xs transition cursor-pointer flex items-center justify-center gap-2';
+                btn.className = 'p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#E84E0F] active:scale-[0.98] text-stone-800 text-center text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5';
                 btn.innerHTML = `<span>⏱️</span><span>${optTime}</span>`;
                 btn.onclick = () => handleTimerAnswer(optTime === item.answer, optTime, item);
                 grid.appendChild(btn);
@@ -1827,28 +1735,26 @@
             } else {
                 scoreWrong++;
                 updateScoreUI();
-
                 sessionMistakes.push({
                     mode: 'timers',
-                    item: item,
+                    item,
                     title: `${item.emoji} ${item.name}`,
                     subtitle: item.location,
-                    wrongDetail: `Ваш ответ: ${chosen}`,
-                    correctDetail: `Правильный таймер: ${item.answer}`
+                    wrongDetail: `Ответ: ${chosen}`,
+                    correctDetail: `Верный таймер: ${item.answer}`
                 });
-
                 banner.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950', 'animate-shake');
                 icon.textContent = '❌';
                 title.textContent = 'НЕ ВЕРНО!';
-                desc.innerHTML = `Вы выбрали: <span class="underline font-extrabold">${chosen}</span>.<br>${item.emoji} <b>${item.name}</b> (${item.location}) хранится: <span class="font-extrabold text-lg">${item.answer}</span>`;
+                desc.innerHTML = `Выбрано: <span class="underline font-extrabold">${chosen}</span>.<br>${item.emoji} <b>${item.name}</b> (${item.location}): <span class="font-extrabold">${item.answer}</span>`;
                 delay = 3;
             }
 
             let rem = delay;
             const isLast = timersQueue.length === 0;
             const timerParent = document.getElementById('timer-next-timer').parentElement;
-            timerParent.innerHTML = isLast 
-                ? `Итоги игры через <span id="timer-next-timer">${rem}</span> сек...` 
+            timerParent.innerHTML = isLast
+                ? `Итоги через <span id="timer-next-timer">${rem}</span> сек...`
                 : `Следующий продукт через <span id="timer-next-timer">${rem}</span> сек...`;
 
             timerInterval = setInterval(() => {
@@ -1863,12 +1769,12 @@
         }
 
         // =========================================================
-        // ИТОГОВЫЙ ЭКРАН ЗАВЕРШЕНИЯ ИГРЫ И РАБОТА НАД ОШИБКАМИ
+        // ЭКРАН ИТОГОВ И РАБОТА НАД ОШИБКАМИ
         // =========================================================
         function showSessionSummary() {
             clearTimers();
+            stopSessionStopwatch();
 
-            // Скрываем игровые контейнеры всех трех режимов
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('flex');
             document.getElementById('uhc-game-screen').classList.add('hidden');
@@ -1876,13 +1782,10 @@
             document.getElementById('timers-game-screen').classList.add('hidden');
             document.getElementById('timers-game-screen').classList.remove('flex');
 
-            const summaryScreen = document.getElementById('summary-screen');
-            summaryScreen.classList.remove('hidden');
-
+            document.getElementById('summary-screen').classList.remove('hidden');
             document.getElementById('summary-correct-count').textContent = scoreCorrect;
             document.getElementById('summary-wrong-count').textContent = scoreWrong;
-
-            const mistakesWrapper = document.getElementById('summary-mistakes-wrapper');
+            document.getElementById('summary-elapsed-time').textContent = formatDuration(elapsedSeconds);
             const mistakesList = document.getElementById('summary-mistakes-list');
             const perfectBox = document.getElementById('summary-perfect-box');
             const retryBtn = document.getElementById('retry-mistakes-btn');
@@ -1893,69 +1796,130 @@
             if (sessionMistakes.length === 0) {
                 summaryIcon.textContent = '🏆';
                 summaryTitle.textContent = 'Идеальный результат!';
-                summarySubtitle.textContent = 'Все вопросы пройдены без единой ошибки.';
+                summarySubtitle.textContent = 'Все позиции пройдены без единой ошибки.';
                 mistakesWrapper.classList.add('hidden');
                 perfectBox.classList.remove('hidden');
                 retryBtn.classList.add('hidden');
             } else {
                 summaryIcon.textContent = '📊';
-                summaryTitle.textContent = 'Игра окончена';
-                summarySubtitle.textContent = `Пройдено вопросов: ${scoreCorrect + scoreWrong}. Разберите допущенные ошибки ниже:`;
+                summaryTitle.textContent = 'Сессия завершена';
+                summarySubtitle.textContent = `Пройдено: ${scoreCorrect + scoreWrong}. Разбор ошибок:`;
                 mistakesWrapper.classList.remove('hidden');
                 perfectBox.classList.add('hidden');
                 retryBtn.classList.remove('hidden');
 
                 mistakesList.innerHTML = sessionMistakes.map((m, idx) => {
                     if (m.mode === 'assembly') {
-                        const layersHtml = m.layers.map((l, i) => `<li>${getIngredientEmoji(l)} ${l}</li>`).join('');
+                        const layersHtml = m.layers.map(l => `<li>${getIngredientEmoji(l)} ${l}</li>`).join('');
                         return `
-                            <div class="p-4 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-left">
+                            <div class="p-3 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-left">
                                 <div class="flex items-center justify-between gap-2 mb-1">
-                                    <span class="font-extrabold text-stone-900 text-base">${idx + 1}. ${m.title}</span>
-                                    <span class="text-xs font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md">${m.subtitle}</span>
+                                    <span class="font-extrabold text-stone-900 text-xs">${idx + 1}. ${m.title}</span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 bg-rose-100 text-rose-800 rounded">${m.subtitle}</span>
                                 </div>
-                                <div class="text-xs font-bold text-rose-700 mb-2">${m.wrongDetail}</div>
-                                <div class="bg-white p-3 rounded-xl border border-stone-200 text-xs text-stone-700">
-                                    <div class="font-extrabold text-[#1C4D2B] mb-1">Правильный состав:</div>
-                                    <ol class="list-decimal list-inside space-y-1 font-semibold">${layersHtml}</ol>
+                                <div class="text-[11px] font-bold text-rose-700 mb-1.5">${m.wrongDetail}</div>
+                                <div class="bg-white p-2 rounded-xl border border-stone-200 text-[11px] text-stone-700">
+                                    <div class="font-extrabold text-[#1C4D2B] mb-0.5">Правильный порядок:</div>
+                                    <ol class="list-decimal list-inside space-y-0.5 font-semibold">${layersHtml}</ol>
                                 </div>
-                            </div>
-                        `;
-                    } else {
-                        return `
-                            <div class="p-4 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-left">
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <span class="font-extrabold text-stone-900 text-base">${idx + 1}. ${m.title}</span>
-                                    <span class="text-xs font-bold px-2 py-0.5 bg-stone-200 text-stone-700 rounded-md">${m.subtitle}</span>
-                                </div>
-                                <div class="text-xs font-bold text-rose-700">${m.wrongDetail}</div>
-                                <div class="text-xs font-extrabold text-[#1C4D2B] mt-0.5">${m.correctDetail}</div>
                             </div>
                         `;
                     }
+                    return `
+                        <div class="p-3 rounded-2xl bg-[#F7F4F0] border border-stone-200 text-left">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <span class="font-extrabold text-stone-900 text-xs">${idx + 1}. ${m.title}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 bg-stone-200 text-stone-700 rounded">${m.subtitle}</span>
+                            </div>
+                            <div class="text-[11px] font-bold text-rose-700">${m.wrongDetail}</div>
+                            <div class="text-[11px] font-extrabold text-[#1C4D2B] mt-0.5">${m.correctDetail}</div>
+                        </div>
+                    `;
                 }).join('');
             }
         }
 
         function retryMistakes() {
             if (sessionMistakes.length === 0) return;
-            if (activeMode === 'assembly') {
-                const itemsToRetry = sessionMistakes.map(m => m.item);
-                startGame(itemsToRetry);
-            } else if (activeMode === 'uhc') {
-                const tasksToRetry = sessionMistakes.map(m => m.task);
-                startUhcGame(tasksToRetry);
-            } else if (activeMode === 'timers') {
-                const timersToRetry = sessionMistakes.map(m => m.item);
-                startTimersGame(timersToRetry);
-            }
+            if (activeGameMode === 'assembly') startGame(sessionMistakes.map(m => m.item));
+            else if (activeGameMode === 'uhc') startUhcGame(sessionMistakes.map(m => m.task));
+            else if (activeGameMode === 'timers') startTimersGame(sessionMistakes.map(m => m.item));
         }
 
         function restartCurrentMode() {
-            if (activeMode === 'assembly') startGame();
-            else if (activeMode === 'uhc') startUhcGame();
-            else if (activeMode === 'timers') startTimersGame();
+            if (activeGameMode === 'assembly') startGame();
+            else if (activeGameMode === 'uhc') startUhcGame();
+            else if (activeGameMode === 'timers') startTimersGame();
         }
+
+        // Заполнение раздела Справочник
+        function initHandbook() {
+            const menuCards = document.getElementById('handbook-menu-cards');
+            menuCards.innerHTML = MENU_ITEMS.map(item => {
+                const layersList = item.layers.map((l, i) => `<li>${getIngredientEmoji(l)} ${l}</li>`).join('');
+                const dirNote = item.isRoll ? ' • только снизу вверх' : '';
+                return `
+                    <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-2xs">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-extrabold text-stone-900 text-xs">${item.name}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#1C4D2B]/10 text-[#1C4D2B]">Ур. ${item.level}${dirNote}</span>
+                        </div>
+                        <div class="text-[11px] text-stone-500 mb-1.5">${item.hint}</div>
+                        <ol class="list-decimal list-inside text-[11px] text-stone-700 font-semibold space-y-0.5 bg-[#F7F4F0] p-2 rounded-xl border border-stone-200/70">
+                            ${layersList}
+                        </ol>
+                    </div>
+                `;
+            }).join('');
+
+            const timerCards = document.getElementById('handbook-timers-cards');
+            timerCards.innerHTML = TIMER_ITEMS.map(t => `
+                <div class="bg-white rounded-xl px-3 py-2 border border-stone-200/80 flex items-center justify-between gap-2 shadow-2xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-base shrink-0">${t.emoji}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-stone-900 truncate">${t.name}</div>
+                            <div class="text-[10px] text-stone-500 truncate">${t.location}</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-[#E84E0F]/10 text-[#E84E0F] text-[11px] font-extrabold shrink-0">${t.answer}</span>
+                </div>
+            `).join('');
+
+            const uhcCards = document.getElementById('handbook-uhc-cards');
+            uhcCards.innerHTML = UHC_ITEMS.map(u => `
+                <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-2xs text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-stone-900">${u.emoji} ${u.name}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-[#1C4D2B] text-white text-[10px] font-bold">⏱️ ${u.time}</span>
+                    </div>
+                    <div class="text-[11px] text-stone-700">${u.trayColorEmoji} Лоток: <b>${u.tray}</b></div>
+                    <div class="text-[11px] text-stone-600">📦 Макс.: <b>${u.maxTotal}</b> • 🌡️ ${u.temp}</div>
+                </div>
+            `).join('');
+        }
+
+        // Светлая / темная тема
+        function initTheme() {
+            const saved = localStorage.getItem('vit_trainer_theme');
+            const preferDark = saved ? saved === 'dark' : (tg && tg.colorScheme === 'dark');
+            if (preferDark) {
+                document.body.classList.add('dark-theme');
+                document.getElementById('theme-toggle-btn').textContent = '☀️';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-theme');
+            document.getElementById('theme-toggle-btn').textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('vit_trainer_theme', isDark ? 'dark' : 'light');
+        }
+
+        window.onload = function() {
+            initTheme();
+            initLevelsSetup();
+            initHandbook();
+        };
     </script>
 </body>
 </html>
